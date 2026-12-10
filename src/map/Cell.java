@@ -41,15 +41,15 @@ public class Cell {
 
     // --- GETTERS & SETTERS ---
     public Color getBackgroundColor() {
-        return backgroundColor;
+        return this.backgroundColor;
     }
 
     public GlyphFormat getGlyph() {
-        return glyph;
+        return this.glyph;
     }
 
     public boolean isWalkable() {
-        return walkable;
+        return this.walkable;
     }
 
     public void setGlyph(GlyphFormat glyph) {
