@@ -27,7 +27,7 @@ import com.sun.jna.Library;
 import com.sun.jna.Native;
 import com.sun.jna.Structure;
 import com.sun.jna.Pointer;
-import com.sun.jna.ptr.IntByReference;
+import helpers.terminal.WindowsConsoleMode.Kernel32Defs;
 
 /**
  * A JNA based driver for reading single characters from the console.
@@ -106,7 +106,6 @@ public class RawConsoleInput {
     // The Windows version uses _kbhit() and _getwch() from msvcrt.dll.
 
     private static Msvcrt msvcrt;
-    private static WindowsConsoleMode.Kernel32 kernel32;
     private static Pointer consoleHandle;
     private static int originalConsoleMode;
 
@@ -120,7 +119,7 @@ public class RawConsoleInput {
             return c;
         }
         consoleModeAltered = true;
-        setConsoleMode(consoleHandle, originalConsoleMode & ~WindowsConsoleMode.Kernel32Defs.ENABLE_PROCESSED_INPUT);
+        WindowsConsoleMode.setConsoleMode(consoleHandle, originalConsoleMode & ~Kernel32Defs.ENABLE_PROCESSED_INPUT);
         // ENABLE_PROCESSED_INPUT must remain off to prevent Ctrl-C from beeing
         // processed by the system
         // while the program is not within getwch().
@@ -150,10 +149,9 @@ public class RawConsoleInput {
             return;
         }
         msvcrt = Native.load("msvcrt", Msvcrt.class);
-        kernel32 = WindowsConsoleMode.getKernel32();
         try {
-            consoleHandle = getStdInputHandle();
-            originalConsoleMode = getConsoleMode(consoleHandle);
+            consoleHandle = WindowsConsoleMode.getStdHandle(Kernel32Defs.STD_INPUT_HANDLE);
+            originalConsoleMode = WindowsConsoleMode.getConsoleMode(consoleHandle);
             stdinIsConsole = true;
         } catch (IOException e) {
             stdinIsConsole = false;
@@ -164,36 +162,11 @@ public class RawConsoleInput {
         initDone = true;
     }
 
-    private static Pointer getStdInputHandle() throws IOException {
-        Pointer handle = kernel32.GetStdHandle(WindowsConsoleMode.Kernel32Defs.STD_INPUT_HANDLE);
-        if (Pointer.nativeValue(handle) == 0
-                || Pointer.nativeValue(handle) == WindowsConsoleMode.Kernel32Defs.INVALID_HANDLE_VALUE) {
-            throw new IOException("GetStdHandle(STD_INPUT_HANDLE) failed.");
-        }
-        return handle;
-    }
-
-    private static int getConsoleMode(Pointer handle) throws IOException {
-        IntByReference mode = new IntByReference();
-        int rc = kernel32.GetConsoleMode(handle, mode);
-        if (rc == 0) {
-            throw new IOException("GetConsoleMode() failed.");
-        }
-        return mode.getValue();
-    }
-
-    private static void setConsoleMode(Pointer handle, int mode) throws IOException {
-        int rc = kernel32.SetConsoleMode(handle, mode);
-        if (rc == 0) {
-            throw new IOException("SetConsoleMode() failed.");
-        }
-    }
-
     private static void resetConsoleModeWindows() throws IOException {
         if (!initDone || !stdinIsConsole || !consoleModeAltered) {
             return;
         }
-        setConsoleMode(consoleHandle, originalConsoleMode);
+        WindowsConsoleMode.setConsoleMode(consoleHandle, originalConsoleMode);
         consoleModeAltered = false;
     }
 

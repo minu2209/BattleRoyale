@@ -1,6 +1,7 @@
 package helpers.terminal;
 
 // --- LIBS ---
+import java.io.IOException;
 import com.sun.jna.Library;
 import com.sun.jna.Native;
 import com.sun.jna.ptr.IntByReference;
@@ -8,39 +9,96 @@ import com.sun.jna.Pointer;
 
 public final class WindowsConsoleMode {
     // --- GLOBAL VARS ---
-    private static boolean initDone;
-    private static final boolean isWindows = System.getProperty("os.name").startsWith("Windows");
-    private static Kernel32 kernel32;
+    private static final boolean IS_WINDOWS = System.getProperty("os.name").startsWith("Windows");
+    private static volatile Kernel32 kernel32;
 
-    // --- CONSTRUCTS ---
+    // --- CONSTRUCTORS ---
     private WindowsConsoleMode() {
     }
 
     // --- FUNCS ---
-    private static synchronized void initWindows() {
-        if (initDone) {
+    private static synchronized void initKernel32() {
+        if (kernel32 != null) {
             return;
         }
+        if (!IS_WINDOWS) {
+            throw new IllegalStateException("Windows console initialization attempted on a non-Windows OS");
+        }
+
         kernel32 = Native.load("kernel32", Kernel32.class);
-        initDone = true;
     }
 
-    public static interface Kernel32 extends Library {
-        int GetConsoleMode(Pointer hConsoleHandle, IntByReference lpMode);
+    // --- HELPER FUNCS ---
+    private static String resolveStdHandleName(int stdHandleId) {
+        boolean isValidStdHandleId = (stdHandleId == Kernel32Defs.STD_INPUT_HANDLE)
+                || (stdHandleId == Kernel32Defs.STD_OUTPUT_HANDLE);
+        String stdInputHandle = "std input handle";
+        String stdOutputHandle = "std output handle";
 
-        int SetConsoleMode(Pointer hConsoleHandle, int dwMode);
+        if (!isValidStdHandleId) {
+            throw new IllegalArgumentException("Invalid std handle: " + stdHandleId);
+        }
 
-        Pointer GetStdHandle(int nStdHandle);
+        boolean isInputHandle = (stdHandleId == Kernel32Defs.STD_INPUT_HANDLE);
+        return isInputHandle ? stdInputHandle : stdOutputHandle;
     }
 
     // --- GETTERS & SETTERS ---
-    /** NOTE: Returns null on non-Windows systems. **/
-    public static Kernel32 getKernel32() {
-        if (!isWindows) {
-            return null;
-        }
+    /**
+     * @throws IllegalArgumentException when it receives an invalid or unrecognized
+     *                                  handle
+     * @throws IllegalStateException    when a non-Windows OS tries to initialize a
+     *                                  Windows console
+     * @throws IOException              when Windows returns no usable handle (null
+     *                                  or invalid), for example when the process
+     *                                  has no console attached
+     */
+    public static Pointer getStdHandle(int stdHandleId) throws IOException {
+        String handleName = resolveStdHandleName(stdHandleId);
 
-        initWindows();
+        Pointer handle = getKernel32().GetStdHandle(stdHandleId);
+        long handleValue = Pointer.nativeValue(handle);
+        boolean isInvalidHandle = (handleValue == 0 || handleValue == Kernel32Defs.INVALID_HANDLE_VALUE);
+        if (isInvalidHandle) {
+            throw new IOException("GetStdHandle(" + handleName + ":" + stdHandleId + ") failed.");
+        }
+        return handle;
+    }
+
+    /**
+     * @throws IllegalStateException when a non-Windows OS tries to initialize a
+     *                               Windows console
+     * @throws IOException           when Windows cannot read the mode of the
+     *                               handle, for example when it is not a console
+     *                               handle or output is redirected to a file
+     */
+    public static int getConsoleMode(Pointer handle) throws IOException {
+        IntByReference mode = new IntByReference();
+        boolean callSucceeded = (getKernel32().GetConsoleMode(handle, mode) != 0);
+        if (!callSucceeded) {
+            throw new IOException("GetConsoleMode() failed for handle: " + Pointer.nativeValue(handle) + ".");
+        }
+        return mode.getValue();
+    }
+
+    /**
+     * @throws IllegalStateException when a non-Windows OS tries to initialize a
+     *                               Windows console
+     * @throws IOException           when Windows rejects the new mode for the
+     *                               handle, for example when it does not support
+     *                               the requested flag
+     */
+    public static void setConsoleMode(Pointer handle, int mode) throws IOException {
+        boolean callSucceeded = (getKernel32().SetConsoleMode(handle, mode) != 0);
+        if (!callSucceeded) {
+            throw new IOException("SetConsoleMode() failed for handle: " + Pointer.nativeValue(handle) + ".");
+        }
+    }
+
+    private static Kernel32 getKernel32() {
+        if (kernel32 == null) {
+            initKernel32();
+        }
         return kernel32;
     }
 
@@ -55,6 +113,13 @@ public final class WindowsConsoleMode {
         public static final int ENABLE_LINE_INPUT = 0x0002;
         public static final int ENABLE_WINDOW_INPUT = 0x0008;
         public static final long INVALID_HANDLE_VALUE = (Native.POINTER_SIZE == 8) ? -1 : 0xFFFFFFFFL;
+    }
 
+    public static interface Kernel32 extends Library {
+        int GetConsoleMode(Pointer hConsoleHandle, IntByReference lpMode);
+
+        int SetConsoleMode(Pointer hConsoleHandle, int dwMode);
+
+        Pointer GetStdHandle(int nStdHandle);
     }
 }
