@@ -27,6 +27,23 @@ public final class WindowsConsoleMode {
         kernel32 = Native.load("kernel32", Kernel32.class);
     }
 
+    /**
+     * Turns on escape sequence processing for the console output
+     *
+     * @throws IllegalStateException    when a non-Windows OS tries to initialize a
+     *                                  Windows console
+     * @throws IOException              when Windows fails to give the stdout
+     *                                  handle, read its mode or set the new mode,
+     *                                  for example when output is redirected to
+     *                                  a file
+     */
+    public static void enableVirtualTerminalProcessing() throws IOException {
+        Pointer stdOutputConsoleHandle = getStdHandle(Kernel32Defs.STD_OUTPUT_HANDLE);
+        int originalOutputConsoleMode = getConsoleMode(stdOutputConsoleHandle);
+
+        setConsoleMode(stdOutputConsoleHandle, originalOutputConsoleMode | Kernel32Defs.ENABLE_VIRTUAL_TERMINAL_PROCESSING);
+    }
+
     // --- HELPER FUNCS ---
     private static String resolveStdHandleName(int stdHandleId) {
         boolean isValidStdHandleId = (stdHandleId == Kernel32Defs.STD_INPUT_HANDLE)
