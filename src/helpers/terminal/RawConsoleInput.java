@@ -20,14 +20,12 @@ import java.nio.CharBuffer;
 import java.nio.charset.Charset;
 import java.nio.charset.CharsetDecoder;
 import java.nio.charset.CodingErrorAction;
-import java.util.Arrays;
-import java.util.List;
-import com.sun.jna.LastErrorException;
 import com.sun.jna.Library;
 import com.sun.jna.Native;
-import com.sun.jna.Structure;
 import com.sun.jna.Pointer;
 import helpers.terminal.WindowsConsoleMode.Kernel32Defs;
+import helpers.terminal.UnixConsoleMode.Termios;
+import helpers.terminal.UnixConsoleMode.LibcDefs;
 
 /**
  * A JNA based driver for reading single characters from the console.
@@ -187,8 +185,6 @@ public class RawConsoleInput {
     // to read bytes from the console.
     // A CharsetDecoder is used to convert bytes to characters.
 
-    private static final int stdinFd = 0;
-    private static Libc libc;
     private static CharsetDecoder charsetDecoder;
     private static Termios originalTermios;
     private static Termios rawTermios;
@@ -200,40 +196,16 @@ public class RawConsoleInput {
             return readSingleCharFromByteStream(System.in);
         }
         consoleModeAltered = true;
-        setTerminalAttrs(stdinFd, rawTermios); // switch off canonical mode, echo and signals
+        UnixConsoleMode.setTerminalAttrs(LibcDefs.STDIN_FILENO, rawTermios); // switch off canonical mode, echo and signals
         try {
             if (!wait && System.in.available() == 0) {
                 return -2;
             } // no input available
             return readSingleCharFromByteStream(System.in);
         } finally {
-            setTerminalAttrs(stdinFd, intermediateTermios);
+            UnixConsoleMode.setTerminalAttrs(LibcDefs.STDIN_FILENO, intermediateTermios);
         }
     } // reset some console attributes
-
-    private static Termios getTerminalAttrs(int fd) throws IOException {
-        Termios termios = new Termios();
-        try {
-            int rc = libc.tcgetattr(fd, termios);
-            if (rc != 0) {
-                throw new RuntimeException("tcgetattr() failed.");
-            }
-        } catch (LastErrorException e) {
-            throw new IOException("tcgetattr() failed.", e);
-        }
-        return termios;
-    }
-
-    private static void setTerminalAttrs(int fd, Termios termios) throws IOException {
-        try {
-            int rc = libc.tcsetattr(fd, LibcDefs.TCSANOW, termios);
-            if (rc != 0) {
-                throw new RuntimeException("tcsetattr() failed.");
-            }
-        } catch (LastErrorException e) {
-            throw new IOException("tcsetattr() failed.", e);
-        }
-    }
 
     private static int readSingleCharFromByteStream(InputStream inputStream) throws IOException {
         byte[] inBuf = new byte[4];
@@ -273,11 +245,10 @@ public class RawConsoleInput {
         if (initDone) {
             return;
         }
-        libc = Native.load("c", Libc.class);
-        stdinIsConsole = libc.isatty(stdinFd) == 1;
+        stdinIsConsole = UnixConsoleMode.isTerminal(LibcDefs.STDIN_FILENO);
         charsetDecoder = Charset.defaultCharset().newDecoder();
         if (stdinIsConsole) {
-            originalTermios = getTerminalAttrs(stdinFd);
+            originalTermios = UnixConsoleMode.getTerminalAttrs(LibcDefs.STDIN_FILENO);
             rawTermios = new Termios(originalTermios);
             rawTermios.c_lflag &= ~(LibcDefs.ICANON | LibcDefs.ECHO | LibcDefs.ECHONL | LibcDefs.ISIG);
             intermediateTermios = new Termios(rawTermios);
@@ -293,53 +264,7 @@ public class RawConsoleInput {
         if (!initDone || !stdinIsConsole || !consoleModeAltered) {
             return;
         }
-        setTerminalAttrs(stdinFd, originalTermios);
+        UnixConsoleMode.setTerminalAttrs(LibcDefs.STDIN_FILENO, originalTermios);
         consoleModeAltered = false;
     }
-
-    protected static class Termios extends Structure { // termios.h
-        public int c_iflag;
-        public int c_oflag;
-        public int c_cflag;
-        public int c_lflag;
-        public byte c_line;
-        public byte[] filler = new byte[64]; // actual length is platform dependent
-
-        @Override
-        protected List<String> getFieldOrder() {
-            return Arrays.asList("c_iflag", "c_oflag", "c_cflag", "c_lflag", "c_line", "filler");
-        }
-
-        Termios() {
-        }
-
-        Termios(Termios t) {
-            c_iflag = t.c_iflag;
-            c_oflag = t.c_oflag;
-            c_cflag = t.c_cflag;
-            c_lflag = t.c_lflag;
-            c_line = t.c_line;
-            filler = t.filler.clone();
-        }
-    }
-
-    private static class LibcDefs {
-        // termios.h
-        static final int ISIG = 0000001;
-        static final int ICANON = 0000002;
-        static final int ECHO = 0000010;
-        static final int ECHONL = 0000100;
-        static final int TCSANOW = 0;
-    }
-
-    private static interface Libc extends Library {
-        // termios.h
-        int tcgetattr(int fd, Termios termios) throws LastErrorException;
-
-        int tcsetattr(int fd, int opt, Termios termios) throws LastErrorException;
-
-        // unistd.h
-        int isatty(int fd);
-    }
-
 }
