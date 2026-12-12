@@ -6,10 +6,10 @@ import com.sun.jna.Library;
 import com.sun.jna.Native;
 import com.sun.jna.ptr.IntByReference;
 import com.sun.jna.Pointer;
+import helpers.os.OperatingSystem;
 
 public final class WindowsConsoleMode {
     // --- GLOBAL VARS ---
-    private static final boolean IS_WINDOWS = System.getProperty("os.name").startsWith("Windows");
     private static volatile Kernel32 kernel32;
 
     // --- CONSTRUCTORS ---
@@ -20,7 +20,7 @@ public final class WindowsConsoleMode {
         if (kernel32 != null) {
             return;
         }
-        if (!IS_WINDOWS) {
+        if (!OperatingSystem.isWindows()) {
             throw new IllegalStateException("Windows console initialization attempted on a non-Windows OS");
         }
 

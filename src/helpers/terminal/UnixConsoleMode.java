@@ -8,11 +8,11 @@ import com.sun.jna.LastErrorException;
 import com.sun.jna.Library;
 import com.sun.jna.Native;
 import com.sun.jna.Structure;
-
+import helpers.os.OperatingSystem;
+import helpers.os.OperatingSystem;
 
 public final class UnixConsoleMode {
     // --- GLOBAL VARS ---
-    private static final boolean IS_UNIX = !System.getProperty("os.name").startsWith("Windows"); // TODO: Fix DRY
     private static volatile Libc libc;
 
     // --- CONSTRUCTORS ---
@@ -23,7 +23,7 @@ public final class UnixConsoleMode {
         if (libc != null) {
             return;
         }
-        if (!IS_UNIX) {
+        if (OperatingSystem.isWindows()) {
             throw new IllegalStateException("Unix console initialization attempted on a Windows OS");
         }
         libc = Native.load("c", Libc.class);

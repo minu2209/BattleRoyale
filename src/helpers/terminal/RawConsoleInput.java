@@ -26,6 +26,7 @@ import com.sun.jna.Pointer;
 import helpers.terminal.WindowsConsoleMode.Kernel32Defs;
 import helpers.terminal.UnixConsoleMode.Termios;
 import helpers.terminal.UnixConsoleMode.LibcDefs;
+import helpers.os.OperatingSystem;
 
 /**
  * A JNA based driver for reading single characters from the console.
@@ -36,7 +37,6 @@ import helpers.terminal.UnixConsoleMode.LibcDefs;
  */
 public class RawConsoleInput {
 
-    private static final boolean isWindows = System.getProperty("os.name").startsWith("Windows");
     private static final int invalidKey = 0xFFFE;
     private static final String invalidKeyStr = String.valueOf((char) invalidKey);
 
@@ -58,7 +58,7 @@ public class RawConsoleInput {
      *         Otherwise an Unicode character code within the range 0 to 0xFFFF.
      */
     public static int read(boolean wait) throws IOException {
-        if (isWindows) {
+        if (OperatingSystem.isWindows()) {
             return readWindows(wait);
         } else {
             return readUnix(wait);
@@ -76,7 +76,7 @@ public class RawConsoleInput {
      * read() leaves the console in non-echo mode.
      */
     public static void resetConsoleMode() throws IOException {
-        if (isWindows) {
+        if (OperatingSystem.isWindows()) {
             resetConsoleModeWindows();
         } else {
             resetConsoleModeUnix();
