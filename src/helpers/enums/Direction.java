@@ -1,5 +1,6 @@
 package helpers.enums;
 
+/** The order of the constants matters: they form a cycle read from top to bottom, and the free-space checker relies on it. */
 public enum Direction {
     SOUTH(Axis.Y, 0, -1), // draws the left wall; down on screen
     EAST(Axis.X, 1, 0), // draws the bottom wall; right on screen
@@ -11,26 +12,23 @@ public enum Direction {
     private final int movementInX;
     private final int movementInY;
 
-    // --- CONSTRUCT ---
+    // --- CONSTRUCTORS ---
     Direction(Axis axis, int movementInX, int movementInY) {
         this.axis = axis;
         this.movementInX = movementInX;
         this.movementInY = movementInY;
     }
 
-    // --- FUNCS ---
-
-    // --- GETERS & SETERS ---
-    Axis getAxis() {
+    // --- GETTERS & SETTERS ---
+    public Axis getAxis() {
         return this.axis;
     }
 
-    int getMovementInX() {
+    public int getMovementInX() {
         return this.movementInX;
     }
 
-    int getMovementInY() {
+    public int getMovementInY() {
         return this.movementInY;
     }
-
 }
