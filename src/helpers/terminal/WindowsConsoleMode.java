@@ -13,8 +13,7 @@ public final class WindowsConsoleMode {
     private static volatile Kernel32 kernel32;
 
     // --- CONSTRUCTORS ---
-    private WindowsConsoleMode() {
-    }
+    private WindowsConsoleMode() {}
 
     // --- FUNCS ---
     private static synchronized void initKernel32() {
