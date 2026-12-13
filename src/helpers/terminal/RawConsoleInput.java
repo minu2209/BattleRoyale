@@ -83,21 +83,6 @@ public class RawConsoleInput {
         }
     }
 
-    private static void registerShutdownHook() {
-        Runtime.getRuntime().addShutdownHook(new Thread() {
-            public void run() {
-                shutdownHook();
-            }
-        });
-    }
-
-    private static void shutdownHook() {
-        try {
-            resetConsoleMode();
-        } catch (Exception e) {
-        }
-    }
-
     // --- Windows
     // ------------------------------------------------------------------
 
@@ -153,9 +138,6 @@ public class RawConsoleInput {
             stdinIsConsole = true;
         } catch (IOException e) {
             stdinIsConsole = false;
-        }
-        if (stdinIsConsole) {
-            registerShutdownHook();
         }
         initDone = true;
     }
@@ -255,7 +237,6 @@ public class RawConsoleInput {
             intermediateTermios.c_lflag |= LibcDefs.ICANON;
             // Canonical mode can be switched off between the read() calls, but echo must
             // remain disabled.
-            registerShutdownHook();
         }
         initDone = true;
     }
