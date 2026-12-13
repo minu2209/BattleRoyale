@@ -11,6 +11,7 @@ import helpers.os.OperatingSystem;
 public final class WindowsConsoleMode {
     // --- GLOBAL VARS ---
     private static volatile Kernel32 kernel32;
+    private static volatile Integer originalOutputConsoleMode;
 
     // --- CONSTRUCTORS ---
     private WindowsConsoleMode() {}
@@ -28,7 +29,27 @@ public final class WindowsConsoleMode {
     }
 
     /**
-     * Turns on escape sequence processing for the console output
+     * Resets the output mode to its original values, before the program ran
+     *
+     * @throws IllegalStateException    when a non-Windows OS tries to initialize a
+     *                                  Windows console
+     * @throws IOException              when it fails to restore the mode to its
+     *                                  original values
+     */
+    public static void restoreOutputConsoleMode() throws IOException {
+        if (originalOutputConsoleMode == null) {
+            return;
+        }
+
+        int originalOutputConsoleModeCopy = originalOutputConsoleMode;
+        Pointer stdOutputConsoleHandle = getStdHandle(Kernel32Defs.STD_OUTPUT_HANDLE);
+        setConsoleMode(stdOutputConsoleHandle, originalOutputConsoleModeCopy);
+        originalOutputConsoleMode = null;
+    }
+
+    /**
+     * Turns on escape sequence processing for the console output,
+     * does nothing if it was already enabled by this method
      *
      * @throws IllegalStateException    when a non-Windows OS tries to initialize a
      *                                  Windows console
@@ -38,10 +59,17 @@ public final class WindowsConsoleMode {
      *                                  a file
      */
     public static void enableVirtualTerminalProcessing() throws IOException {
-        Pointer stdOutputConsoleHandle = getStdHandle(Kernel32Defs.STD_OUTPUT_HANDLE);
-        int originalOutputConsoleMode = getConsoleMode(stdOutputConsoleHandle);
+        if (originalOutputConsoleMode != null) {
+            return;
+        }
 
-        setConsoleMode(stdOutputConsoleHandle, originalOutputConsoleMode | Kernel32Defs.ENABLE_VIRTUAL_TERMINAL_PROCESSING);
+        Pointer stdOutputConsoleHandle = getStdHandle(Kernel32Defs.STD_OUTPUT_HANDLE);
+        int currentOutputConsoleMode = getConsoleMode(stdOutputConsoleHandle);
+        int modeWithVtEnabled = currentOutputConsoleMode | Kernel32Defs.ENABLE_VIRTUAL_TERMINAL_PROCESSING;
+        setConsoleMode(stdOutputConsoleHandle, modeWithVtEnabled);
+
+        // saved only after the set succeeded, so a failed enable leaves nothing to restore
+        originalOutputConsoleMode = currentOutputConsoleMode;
     }
 
     // --- HELPER FUNCS ---
