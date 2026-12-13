@@ -28,6 +28,9 @@ public final class WindowsConsoleMode {
         kernel32 = Native.load("kernel32", Kernel32.class);
     }
 
+    // TODO: when the renderer exists, move the output-mode enable and restore into
+    // its output class (counterpart of an InputReader wrapping RawConsoleInput),
+    // keeping WindowsConsoleMode as the low-level handle/mode wrappers only
     /**
      * Resets the output mode to its original values, before the program ran
      *
