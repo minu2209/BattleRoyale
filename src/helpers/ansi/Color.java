@@ -37,18 +37,20 @@ public abstract class Color {
             new ReferenceColor(255, 255, 255) // 15: white
     };
 
+    public static final int BACKGROUND_TARGET_CODE = 48;
+    public static final int FOREGROUND_TARGET_CODE = 38;
     public static final int MIN_CHANNEL_RANGE = 0;
     public static final int MAX_CHANNEL_RANGE = 255;
+    private final int targetCode; // Foreground or background
     private int red;
     private int green;
     private int blue;
-    private int targetCode; // Foreground or background
     private String finalEscapeSequence;
 
     /**
      * Creates a colour from three channels. Values outside 0 to 255 are clamped to
      * the nearest limit. The target code says whether the colour is a foreground
-     * (38) or a background (48).
+     * (FOREGROUND_TARGET_CODE) or a background (BACKGROUND_TARGET_CODE).
      */
     protected Color(int targetCode, int red, int green, int blue) {
         this.targetCode = targetCode;
@@ -322,7 +324,6 @@ public abstract class Color {
         final int BRIGHT_FOREGROUND_BASE = 90;
         final int FIRST_BRIGHT_INDEX = 8;
         final int BACKGROUND_OFFSET = 10;
-        final int BACKGROUND_TARGET_CODE = 48;
 
         PaletteMatch nearestMatch = findNearestBasicMatch(red, green, blue);
         int paletteIndex = nearestMatch.index();
