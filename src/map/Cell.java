@@ -22,12 +22,30 @@ public class Cell {
 
     // --- CONSTRUCTORS ---
     /**
-     * Creates a cell with no listeners. The glyph is drawn over the background
-     * colour.
+     * Creates a cell with a background colour and the glyph drawn over it.
+     * Listeners are added later with subscribe.
+     *
+     * @throws IllegalArgumentException if the background colour or the glyph is
+     *                                  null
      */
     public Cell(BackgroundColor backgroundColor, GlyphFormat glyph, boolean walkable) {
+        if (backgroundColor == null) {
+            throw new IllegalArgumentException("No background colour was assigned to the cell");
+        }
         this.backgroundColor = backgroundColor;
-        this.glyph = glyph;
+        setGlyph(glyph);
+        this.walkable = walkable;
+    }
+
+    /**
+     * Creates a cell with no background colour, so it shows the terminal's default
+     * colour.
+     * Listeners are added later with subscribe.
+     *
+     * @throws IllegalArgumentException if the glyph is null
+     */
+    public Cell(GlyphFormat glyph, boolean walkable) {
+        setGlyph(glyph);
         this.walkable = walkable;
     }
 
@@ -65,7 +83,8 @@ public class Cell {
 
     // --- GETTERS & SETTERS ---
     /**
-     * Returns the background colour of this cell.
+     * Returns the background colour, or null if the cell has none, so it shows the
+     * terminal's default.
      */
     public BackgroundColor getBackgroundColor() {
         return this.backgroundColor;
@@ -87,13 +106,19 @@ public class Cell {
 
     /**
      * Replaces the glyph drawn over the background.
+     *
+     * @throws IllegalArgumentException if the glyph is null
      */
-    public void setGlyph(GlyphFormat glyph) {
+    public final void setGlyph(GlyphFormat glyph) {
+        if (glyph == null) {
+            throw new IllegalArgumentException("No glyph was assigned to the cell");
+        }
         this.glyph = glyph;
     }
 
     /**
-     * Replaces the background colour of this cell.
+     * Replaces the background colour of this cell, a null color can be used, to
+     * remove it.
      */
     public void setBackgroundColor(BackgroundColor backgroundColor) {
         this.backgroundColor = backgroundColor;
