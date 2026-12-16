@@ -74,6 +74,13 @@ public final class GlyphFormat {
     }
 
     /**
+     * Returns the foreground colour, or null if the glyph has none.
+     */
+    public ForegroundColor getForegroundColor() {
+        return this.foregroundColor;
+    }
+
+    /**
      * Returns the escape sequence that turns on the styles and the colour of this
      * glyph. It does not include the glyph itself or the reset.
      */
@@ -123,5 +130,4 @@ public final class GlyphFormat {
     public void setForegroundColor(ForegroundColor foregroundColor) {
         this.foregroundColor = foregroundColor;
     }
-
 }
