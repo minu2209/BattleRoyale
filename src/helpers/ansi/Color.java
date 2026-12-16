@@ -385,12 +385,25 @@ public abstract class Color {
      * Stores the three channels, each clamped to 0 to 255, and rebuilds the escape
      * sequence.
      */
-    private void setRgb(int red, int green, int blue) {
+    public final void setRgb(int red, int green, int blue) {
         this.red = clampChannel(red);
         this.green = clampChannel(green);
         this.blue = clampChannel(blue);
 
         buildFinalEscapeSequence(this.red, this.green, this.blue);
+    }
+
+    /**
+     * Sets the colour from a hex code in the form #RRGGBB or #RGB and rebuilds the
+     * escape sequence. The # is optional.
+     * 
+     * @throws IllegalArgumentException if the code has a character that is not a
+     *                                  hex
+     *                                  digit, or its length is not 3 or 6 digits.
+     *                                  The colour keeps its old value.
+     */
+    public final void setHex(String hexCode) {
+        convertHexToRgb(hexCode);
     }
 
     // --- NESTED CLASSES ---
