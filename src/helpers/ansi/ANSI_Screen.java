@@ -28,6 +28,10 @@ public final class ANSI_Screen {
      */
     public static final String ERASE_LINE = ANSI_Control.CSI + "K";
     /**
+     * Moves the cursor to the start of the next line.
+     */
+    public static final String NEXT_LINE = ANSI_Control.CSI + "1E";
+    /**
      * Switches to the alternate screen, so the player's terminal history is kept
      * untouched.
      */
