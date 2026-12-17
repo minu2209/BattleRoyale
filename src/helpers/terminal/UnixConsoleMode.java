@@ -9,14 +9,14 @@ import com.sun.jna.Library;
 import com.sun.jna.Native;
 import com.sun.jna.Structure;
 import helpers.os.OperatingSystem;
-import helpers.os.OperatingSystem;
 
 public final class UnixConsoleMode {
     // --- GLOBAL VARS ---
     private static volatile Libc libc;
 
     // --- CONSTRUCTORS ---
-    private UnixConsoleMode() {}
+    private UnixConsoleMode() {
+    }
 
     // --- FUNCS ---
     private static synchronized void initLibc() {
@@ -28,7 +28,7 @@ public final class UnixConsoleMode {
         }
         libc = Native.load("c", Libc.class);
     }
-    
+
     // --- GETTERS & SETTERS ---
     private static Libc getLibc() {
         if (libc == null) {
@@ -47,7 +47,7 @@ public final class UnixConsoleMode {
     }
 
     /**
-     * @throws IOException when failing to get terminal attributes
+     * @throws IOException           when failing to get terminal attributes
      * @throws IllegalStateException when called in Windows
      */
     public static Termios getTerminalAttrs(int fileDescriptor) throws IOException {
@@ -66,7 +66,7 @@ public final class UnixConsoleMode {
     }
 
     /**
-     * @throws IOException when failing to set terminal attributes
+     * @throws IOException           when failing to set terminal attributes
      * @throws IllegalStateException when called in Windows
      */
     public static void setTerminalAttrs(int fileDescriptor, Termios termios) throws IOException {
@@ -96,7 +96,8 @@ public final class UnixConsoleMode {
             return Arrays.asList("c_iflag", "c_oflag", "c_cflag", "c_lflag", "c_line", "filler");
         }
 
-        Termios() {}
+        Termios() {
+        }
 
         Termios(Termios t) {
             c_iflag = t.c_iflag;
@@ -107,7 +108,7 @@ public final class UnixConsoleMode {
             filler = t.filler.clone();
         }
     }
-    
+
     public static class LibcDefs {
         // termios.h
         public static final int ISIG = 0000001;
