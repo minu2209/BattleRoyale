@@ -2,23 +2,26 @@ package characters.states;
 
 import characters.Character;
 
-import java.rmi.StubNotFoundException;
-
-// == Clase CharacterState ==============================================
-// Gestiona el estado de los personajes en cada turno
+// == Clase CharacterStates =============================================
+// Factoría de estados. Los estados no guardan datos, así que se comparte
+// una única instancia de cada uno en lugar de crear uno nuevo cada vez.
 public class CharacterStates {
+
+    private static final CharacterState ALIVE = new AliveState();
+    private static final CharacterState STUNNED = new StunnedState();
+    private static final CharacterState DEAD = new DeadState();
 
     // Constructor privado para evitar instanciacion
     private CharacterStates() {}
 
-    // Devuelve un estado "Alive"
-    public static CharacterState alive() {return new AliveState();}
+    // Devuelve el estado "Alive"
+    public static CharacterState alive() {return ALIVE;}
 
-    // Devuelve un estado "Stunned"
-    public static CharacterState stunned() {return new StunnedState();}
+    // Devuelve el estado "Stunned"
+    public static CharacterState stunned() {return STUNNED;}
 
-    // Devuelve un estado "Dead"
-    public static CharacterState dead() {return new DeadState();}
+    // Devuelve el estado "Dead"
+    public static CharacterState dead() {return DEAD;}
 }
 
 // == Estado Alive =======================================================
@@ -27,22 +30,23 @@ class AliveState implements CharacterState {
     public boolean canAct(Character character) {return true;}
 
     @Override
-    public void stun(Character character) {character.setState(new StunnedState());}
+    public void stun(Character character) {character.setState(CharacterStates.stunned());}
 
     @Override
-    public String getLabel(){return "Alive";}
+    public String getLabel() {return "Alive";}
 }
 
 // == Estado Stunned =====================================================
+// Pierde un turno y después vuelve a estar vivo
 class StunnedState implements CharacterState {
     @Override
     public boolean canAct(Character character) {
-        character.setState(new AliveState());
+        character.setState(CharacterStates.alive());
         return false;
     }
 
     @Override
-    public void stun(Character character) {character.setState(new StunnedState());}
+    public void stun(Character character) {}
 
     @Override
     public String getLabel() {return "Stunned";}

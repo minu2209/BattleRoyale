@@ -8,5 +8,5 @@ import java.util.List;
 public interface AttackStrategy {
 
     // == Ejecución del ataque ==========================================
-    String executeAttack(characters.Character attacker, List<Character> targets);
+    String executeAttack(Character attacker, List<Character> targets);
 }

@@ -1,5 +1,6 @@
 package characters;
 
+import characters.attacks.AttackStrategy;
 import weapons.Weapon;
 
 // == Clase abstracta RangedCharacter ===================================
@@ -7,8 +8,7 @@ import weapons.Weapon;
 public abstract class RangedCharacter extends Character {
 
     // == Constructor ====================================================
-    public RangedCharacter(String name, int maxHealth, int defense, int speed, Weapon weapon) {
-        super(name, maxHealth, defense, speed, weapon);
+    public RangedCharacter(String name, int maxHealth, int defense, int speed, Weapon weapon, AttackStrategy attackStrategy) {
+        super(name, maxHealth, defense, speed, weapon, attackStrategy);
     }
 }
-/// #H1 Hola

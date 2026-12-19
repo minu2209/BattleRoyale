@@ -7,7 +7,7 @@ import java.util.Random;
 // == Clase Humano ========================================================
 // Ataque: Cuerpo a cuerpo.
 // Objetivo: Único.
-// Habilidad especial: Shield Bash. Cada impacto recibido tiene un 20% de probabilidad de devolver daño.
+// Habilidad especial: Shield Bash. Cada impacto recibido tiene un 25% de probabilidad de devolver daño.
 public class Human extends MeleeCharacter {
 
     // == Constantes =====================================================
@@ -19,27 +19,25 @@ public class Human extends MeleeCharacter {
 
     // == Atributos =======================================================
     private final Random random = new Random();
-    private Character lastAttacker = null;
 
     // == Constructor =====================================================
     public Human(String name) {
-        super(name, MAX_HEALTH, DEFENSE, SPEED, new Sword());
-        setAttackStrategy(new SingleAttack());
+        super(name, MAX_HEALTH, DEFENSE, SPEED, new Sword(), new SingleAttack());
     }
 
-    // == Último atacante ================================================
-    // Guarda quien es el último atacante para devolverle el daño de la habilidad especial.
-    public void onAttackedBy(Character attacker) {this.lastAttacker = attacker;}
-
     // == Shield Bash ====================================================
-    public String applySpecialEffect(Character attacker) {
-        if (lastAttacker != null && lastAttacker.isAlive()) {
-            if (random.nextInt(100) < SHIELD_BASH_CHANCE) {
-                lastAttacker.receivePureDamage(SHIELD_BASH_DAMAGE);
-                return "[SHIELD BASH!] " + getName() + " counter-attacks " + attacker.getName() + " for " + SHIELD_BASH_DAMAGE + " damage!";
-            }
+    // Habilidad especial del humano: al ser golpeado, 25% de devolver daño puro al atacante.
+    @Override
+    public String onHitBy(Character attacker) {
+        if (!isAlive() || !attacker.isAlive() || random.nextInt(100) >= SHIELD_BASH_CHANCE) {
+            return "";
         }
-        return "";
+
+        attacker.receivePureDamage(SHIELD_BASH_DAMAGE);
+        String result = "[SHIELD BASH!] " + getName() + " counter-attacks " + attacker.getName()
+                + " for " + SHIELD_BASH_DAMAGE + " damage!";
+
+        return attacker.isAlive() ? result : result + " " + attacker.getName() + " has been defeated!";
     }
 
     // == Habilidad especial =============================================
@@ -51,8 +49,4 @@ public class Human extends MeleeCharacter {
     // == Tipo de personaje ==============================================
     @Override
     public String getCharacterType() {return "Human";}
-
-    // == Representación textual =========================================
-    @Override
-    public String toString() {return super.toString() + "\nAbility: " + getSpecialAbilityDescription();}
 }

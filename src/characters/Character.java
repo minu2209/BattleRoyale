@@ -1,6 +1,6 @@
 package characters;
 
-import characters.attacks.AtackStrategy;
+import characters.attacks.AttackStrategy;
 import characters.states.CharacterState;
 import characters.states.CharacterStates;
 import weapons.Weapon;
@@ -20,14 +20,15 @@ public abstract class Character {
     private AttackStrategy attackStrategy;
 
     // == Constructor ====================================================
-    public Character(String name, int maxHealth, int defense, int speed, Weapon weapon) {
+    public Character(String name, int maxHealth, int defense, int speed, Weapon weapon, AttackStrategy attackStrategy) {
         this.name = name;
-        this. maxHealth = maxHealth;
+        this.maxHealth = maxHealth;
         this.currentHealth = maxHealth;
         this.defense = defense;
         this.speed = speed;
         this.weapon = weapon;
         this.state = CharacterStates.alive();
+        this.attackStrategy = attackStrategy;
     }
 
     // == Métodos abstractos ==============================================
@@ -62,14 +63,26 @@ public abstract class Character {
     // Comprueba si el personaje puede actuar segun su estado
     public boolean canAct() {return state.canAct(this);}
 
-    // Ejectua el ataque usando la estrategia asignada
-    public String performAttacl(List<Character> targets) {return attackStrategy.executeAttack(this, targets);}
+    // Aturde al personaje. Es el estado actual quien decide si se puede (un muerto no se aturde)
+    public void stun() {state.stun(this);}
+
+    // Ejecuta el ataque usando la estrategia asignada
+    public String performAttack(List<Character> targets) {return attackStrategy.executeAttack(this, targets);}
 
     // Aplica el bonus de defensa dependiendo de la dificultad
     public void applyDifficultyBonus(int defenseBonus) {this.defense += defenseBonus;}
 
-    // Notifica quien ataca
-    public void onAttackedBy(Character attacker) {}
+    // == Ganchos para habilidades especiales ============================
+    // Por defecto no hacen nada; cada subclase sobrescribe los que necesite.
+
+    // Daño extra que el atacante suma a su ataque (Elfo, Enano)
+    public int getSpecialEffectBonus() {return 0;}
+
+    // Efecto que el atacante aplica a cada objetivo golpeado (Mago). Devuelve el texto para el log
+    public String applySpecialEffect(Character target) {return "";}
+
+    // Reacción del objetivo después de recibir un golpe (Humano). Devuelve el texto para el log
+    public String onHitBy(Character attacker) {return "";}
 
     // == Getters ========================================================
     public String getName() {return this.name;}
@@ -79,8 +92,10 @@ public abstract class Character {
     public int getSpeed() {return this.speed;}
     public Weapon getWeapon() {return this.weapon;}
     public CharacterState getState() {return this.state;}
+    public AttackStrategy getAttackStrategy() {return this.attackStrategy;}
 
     // == Setters ========================================================
+    public void setAttackStrategy(AttackStrategy strategy) {this.attackStrategy = strategy;}
     public void setState(CharacterState state) {this.state = state;}
 
     // == Representacion textual =========================================
@@ -94,5 +109,6 @@ public abstract class Character {
         return detailed ? base + "\nAbility -> " + getSpecialAbilityDescription() + "\n" : base;
     }
 
+    @Override
     public String toString() {return toString(false);}
 }
