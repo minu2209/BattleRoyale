@@ -24,6 +24,9 @@ class RoomOutline implements IOutline {
     private final AxisFixer axisFixer;
 
     // --- CONSTRUCTORS ---
+    /**
+     * Creates an outline from the first wall, its direction and the axis fixer.
+     */
     RoomOutline(GridPosition firstWallOrigin, Direction firstDirection, AxisFixer axisFixer) {
         this.firstWallOrigin = firstWallOrigin;
         this.firstDirection = firstDirection;
@@ -31,6 +34,9 @@ class RoomOutline implements IOutline {
     }
 
     // --- FUNCS ---
+    /**
+     * Plans the walls of the outline for the given lengths of the room.
+     */
     @Override
     public List<PlannedWall> planWalls(EnumMap<Axis, Integer> lengths) {
         List<PlannedWall> walls = new ArrayList<>();
@@ -48,6 +54,9 @@ class RoomOutline implements IOutline {
         return walls;
     }
 
+    /**
+     * Measures how to fix each axis when a wall hits something.
+     */
     @Override
     public List<AxisFix> measureFixes(WallHit hit, EnumMap<Axis, Integer> lengths) {
         GridPosition farCorner = planWalls(lengths).get(1).lastCell();

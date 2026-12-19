@@ -9,6 +9,9 @@ import map.MapProblemLog;
  */
 final class RandomInRange {
     // --- CONSTRUCTORS ---
+    /**
+     * Blocks creating objects, because the class only holds static functions.
+     */
     private RandomInRange() {
     }
 

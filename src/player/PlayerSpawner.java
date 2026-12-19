@@ -3,7 +3,6 @@ package player;
 // --- LIBS ---
 import map.Cell;
 import map.GridPosition;
-import map.generation.FloorArea;
 import map.generation.Room;
 
 /**
@@ -24,14 +23,10 @@ public final class PlayerSpawner {
      * rectangle.
      */
     public static Player spawnInMiddleOfRoom(Cell[][] cellGrid, Room room) {
-        FloorArea floorArea = room.getFloorArea();
-        GridPosition lowestCorner = floorArea.getLowestCorner();
-        GridPosition highestCorner = floorArea.getHighestCorner();
-        int middleX = (lowestCorner.x() + highestCorner.x()) / 2;
-        int middleY = (lowestCorner.y() + highestCorner.y()) / 2;
+        GridPosition middlePosition = room.getFloorArea().findMiddlePosition();
+        Player player = new Player(middlePosition);
 
-        Player player = new Player(new GridPosition(middleX, middleY));
-        cellGrid[middleX][middleY].setEntity(player);
+        cellGrid[middlePosition.x()][middlePosition.y()].setEntity(player);
         return player;
     }
 }

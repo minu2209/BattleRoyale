@@ -20,15 +20,21 @@ import map.GridPosition;
 public class FrameDrawer {
     // --- GLOBAL VARS ---
     private static final String EMPTY_CELL_GLYPH = " ";
-    private static final String PLAIN_LINE_END = "\n";
     private final Cell[][] cellGrid;
     private final MapViewport viewport;
     private final boolean useAnsiCodes;
+    private final IDangerZoneChecker dangerZoneChecker;
 
     // --- CONSTRUCTORS ---
-    public FrameDrawer(Cell[][] cellGrid, boolean useAnsiCodes) {
+    /**
+     * Creates a drawer for the map in the grid, with ANSI colours or without them.
+     * With colours, the walkable cells that the checker says are in a danger zone
+     * are painted with the danger background.
+     */
+    public FrameDrawer(Cell[][] cellGrid, boolean useAnsiCodes, IDangerZoneChecker dangerZoneChecker) {
         this.cellGrid = cellGrid;
         this.useAnsiCodes = useAnsiCodes;
+        this.dangerZoneChecker = dangerZoneChecker;
         this.viewport = new MapViewport(cellGrid.length, cellGrid[0].length);
     }
 
@@ -44,9 +50,10 @@ public class FrameDrawer {
         int highestRow = lowestRow + this.viewport.getHeightInCells() - 1;
         StringBuilder frame = new StringBuilder();
 
-        for (int y = highestRow; y >= lowestRow; y--) {
-            for (int x = leftmostColumn; x < rightEdge; x++) {
-                frame.append(buildCellText(this.cellGrid[x][y]));
+        for (int rowIndex = highestRow; rowIndex >= lowestRow; rowIndex--) {
+            for (int columnIndex = leftmostColumn; columnIndex < rightEdge; columnIndex++) {
+                GridPosition cellPosition = new GridPosition(columnIndex, rowIndex);
+                frame.append(buildCellText(this.cellGrid[columnIndex][rowIndex], cellPosition));
             }
             frame.append(findLineEnd());
         }
@@ -57,7 +64,7 @@ public class FrameDrawer {
     /**
      * An empty position (null) is drawn as a blank cell.
      */
-    private String buildCellText(Cell cell) {
+    private String buildCellText(Cell cell, GridPosition position) {
         if (cell == null) {
             return EMPTY_CELL_GLYPH + ScreenSettings.CELL_SEPARATOR;
         }
@@ -66,21 +73,28 @@ public class FrameDrawer {
         if (!this.useAnsiCodes) {
             return visibleFormat.getGlyph() + ScreenSettings.CELL_SEPARATOR;
         }
-        return buildColouredCellText(cell, visibleFormat);
+        return buildColouredCellText(cell, position, visibleFormat);
     }
 
     /**
      * The separator is inside the colours too, so the background has no gaps
      * between two cells.
      */
-    private String buildColouredCellText(Cell cell, GlyphFormat visibleFormat) {
-        String backgroundSequence = findBackgroundSequence(cell);
+    private String buildColouredCellText(Cell cell, GridPosition position, GlyphFormat visibleFormat) {
+        String backgroundSequence = findBackgroundSequence(cell, position);
 
         return backgroundSequence + visibleFormat.getEscapeSequence() + visibleFormat.getGlyph()
                 + ScreenSettings.CELL_SEPARATOR + ANSI_Control.RESET;
     }
 
-    private String findBackgroundSequence(Cell cell) {
+    /**
+     * Returns the ANSI sequence of the background of the cell: the danger one if
+     * the cell is in a danger zone, its own if it has one, or nothing.
+     */
+    private String findBackgroundSequence(Cell cell, GridPosition position) {
+        if (isInDangerZone(cell, position)) {
+            return ScreenSettings.DANGER_ZONE_BACKGROUND.getEscapeSequence();
+        }
         BackgroundColor backgroundColor = cell.getBackgroundColor();
 
         if (backgroundColor == null) {
@@ -90,13 +104,24 @@ public class FrameDrawer {
     }
 
     /**
+     * Only a cell the party can walk on is painted: a wall inside the zone is not
+     * a place where the party can be seen.
+     */
+    private boolean isInDangerZone(Cell cell, GridPosition position) {
+        if (!cell.isWalkable()) {
+            return false;
+        }
+        return this.dangerZoneChecker.isInsideDangerZone(position);
+    }
+
+    /**
      * With ANSI codes on, a line also erases whatever the previous frame left to
      * its right.
      */
     private String findLineEnd() {
         if (!this.useAnsiCodes) {
-            return PLAIN_LINE_END;
+            return ScreenSettings.LINE_BREAK;
         }
-        return ANSI_Screen.ERASE_LINE + PLAIN_LINE_END;
+        return ANSI_Screen.ERASE_LINE + ScreenSettings.LINE_BREAK;
     }
 }

@@ -22,10 +22,16 @@ public class Door extends Cell {
 
         private final GlyphFormat format;
 
+        /**
+         * Creates a door state with the glyph that is drawn for it.
+         */
         DoorState(String glyph) {
             this.format = new GlyphFormat(glyph);
         }
 
+        /**
+         * Returns the glyph format drawn for this state.
+         */
         public GlyphFormat getFormat() {
             return this.format;
         }

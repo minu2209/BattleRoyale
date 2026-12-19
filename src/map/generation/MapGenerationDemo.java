@@ -30,6 +30,9 @@ public class MapGenerationDemo {
     private static final String CELL_SEPARATOR = " ";
 
     // --- FUNCS ---
+    /**
+     * Runs the demo that draws the generation of a floor on the terminal.
+     */
     public static void main(String[] arguments) {
         int floorIndex = readNumberArgument(arguments, 0, DEFAULT_FLOOR_INDEX);
         int pauseInMilliseconds = readNumberArgument(arguments, 1, DEFAULT_PAUSE_IN_MILLISECONDS);
@@ -74,15 +77,18 @@ public class MapGenerationDemo {
     private static String buildFrame(Cell[][] cellGrid) {
         StringBuilder frame = new StringBuilder();
 
-        for (int y = cellGrid[0].length - 1; y >= 0; y--) {
-            for (int x = 0; x < cellGrid.length; x++) {
-                frame.append(findGlyphOf(cellGrid[x][y])).append(CELL_SEPARATOR);
+        for (int rowIndex = cellGrid[0].length - 1; rowIndex >= 0; rowIndex--) {
+            for (int columnIndex = 0; columnIndex < cellGrid.length; columnIndex++) {
+                frame.append(findGlyphOf(cellGrid[columnIndex][rowIndex])).append(CELL_SEPARATOR);
             }
             frame.append("\n");
         }
         return frame.toString();
     }
 
+    /**
+     * Returns the glyph that shows the given cell on the screen.
+     */
     private static String findGlyphOf(Cell cell) {
         if (cell instanceof Wall) {
             return WALL_GLYPH;
@@ -96,6 +102,9 @@ public class MapGenerationDemo {
         return EMPTY_CELL_GLYPH;
     }
 
+    /**
+     * Waits the given number of milliseconds between two frames.
+     */
     private static void pause(int milliseconds) {
         try {
             Thread.sleep(milliseconds);
@@ -119,6 +128,9 @@ public class MapGenerationDemo {
         }
     }
 
+    /**
+     * Checks that the argument at the index is the given word.
+     */
     private static boolean isArgumentEqualTo(String[] arguments, int index, String word) {
         if (index >= arguments.length) {
             return false;

@@ -19,6 +19,9 @@ class HallwayRoomAttempt {
     private EnumMap<Axis, Integer> roomLengths;
 
     // --- CONSTRUCTORS ---
+    /**
+     * Creates an attempt with the hallway length, the room lengths and the entry axis.
+     */
     HallwayRoomAttempt(int hallwayLength, EnumMap<Axis, Integer> generatedRoomLengths, Axis entryAxis) {
         this.hallwayLength = hallwayLength;
         this.generatedRoomLengths = generatedRoomLengths;
@@ -83,14 +86,23 @@ class HallwayRoomAttempt {
     }
 
     // --- GETTERS & SETTERS ---
+    /**
+     * Returns how many cells long the hallway is.
+     */
     int getHallwayLength() {
         return this.hallwayLength;
     }
 
+    /**
+     * Returns the index, along the wall, where the entry door goes.
+     */
     int getEntryDoorIndex() {
         return this.entryDoorIndex;
     }
 
+    /**
+     * Returns the lengths of the room of this attempt, per axis.
+     */
     EnumMap<Axis, Integer> getRoomLengths() {
         return this.roomLengths;
     }

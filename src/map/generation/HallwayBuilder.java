@@ -14,6 +14,9 @@ final class HallwayBuilder {
     private static final int FLOOR_ROWS_BETWEEN_THE_WALLS = 2;
 
     // --- CONSTRUCTORS ---
+    /**
+     * Blocks creating objects, because the class only holds static functions.
+     */
     private HallwayBuilder() {
     }
 

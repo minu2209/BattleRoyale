@@ -26,6 +26,9 @@ public final class MapGenerationSettings {
     public static final int ENTRY_DOOR_END_MARGIN = 5;
 
     // --- CONSTRUCTORS ---
+    /**
+     * Blocks creating objects, because the class only holds static functions.
+     */
     private MapGenerationSettings() {
     }
 }

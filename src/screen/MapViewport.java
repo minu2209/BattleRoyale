@@ -17,6 +17,9 @@ public class MapViewport {
     private final int heightInCells;
 
     // --- CONSTRUCTORS ---
+    /**
+     * Creates a viewport for a grid of the given size. It never gets bigger than the grid.
+     */
     public MapViewport(int gridWidth, int gridHeight) {
         this.gridWidth = gridWidth;
         this.gridHeight = gridHeight;
@@ -46,15 +49,24 @@ public class MapViewport {
     }
 
     // --- HELPER FUNCS ---
+    /**
+     * Returns the value, or the nearest limit if it is outside the limits (both included).
+     */
     private int keepBetween(int value, int lowest, int highest) {
         return Math.max(lowest, Math.min(value, highest));
     }
 
     // --- GETTERS & SETTERS ---
+    /**
+     * Returns how many columns of cells the viewport shows.
+     */
     public int getWidthInCells() {
         return this.widthInCells;
     }
 
+    /**
+     * Returns how many rows of cells the viewport shows.
+     */
     public int getHeightInCells() {
         return this.heightInCells;
     }

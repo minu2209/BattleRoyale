@@ -26,6 +26,9 @@ class HallwayRoomPlanner {
     private final EnumMap<Axis, Integer> roomMinimumLengths = new EnumMap<>(Axis.class);
 
     // --- CONSTRUCTORS ---
+    /**
+     * Creates a planner that checks free space with the given checker.
+     */
     HallwayRoomPlanner(FreeSpaceChecker freeSpaceChecker) {
         this.freeSpaceChecker = freeSpaceChecker;
         this.roomMinimumLengths.put(Axis.X, MapGenerationSettings.ROOM_MINIMUM_LENGTH);
@@ -129,10 +132,16 @@ class HallwayRoomPlanner {
         return roomLengths;
     }
 
+    /**
+     * Rounds the number down to the nearest even number.
+     */
     private int roundDownToEven(int number) {
         return number - (number % 2);
     }
 
+    /**
+     * Rounds the number up to the nearest even number.
+     */
     private int roundUpToEven(int number) {
         return number + (number % 2);
     }

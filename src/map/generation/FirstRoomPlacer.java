@@ -21,6 +21,9 @@ class FirstRoomPlacer {
     private final EnumMap<Axis, Integer> roomMinimumLengths = new EnumMap<>(Axis.class);
 
     // --- CONSTRUCTORS ---
+    /**
+     * Creates a placer that checks free space with the given checker.
+     */
     FirstRoomPlacer(FreeSpaceChecker freeSpaceChecker) {
         this.freeSpaceChecker = freeSpaceChecker;
         this.roomMinimumLengths.put(Axis.X, MapGenerationSettings.ROOM_MINIMUM_LENGTH);
@@ -47,14 +50,20 @@ class FirstRoomPlacer {
     }
 
     // --- HELPER FUNCS ---
+    /**
+     * Picks a random origin for the first room, inside the free area.
+     */
     private GridPosition pickRandomOrigin() {
         int highestIndex = MapGenerationSettings.GRID_SIZE - 1;
-        int x = RandomInRange.pickBetweenInclusive(0, highestIndex);
-        int y = RandomInRange.pickBetweenInclusive(0, highestIndex);
+        int columnIndex = RandomInRange.pickBetweenInclusive(0, highestIndex);
+        int rowIndex = RandomInRange.pickBetweenInclusive(0, highestIndex);
 
-        return new GridPosition(x, y);
+        return new GridPosition(columnIndex, rowIndex);
     }
 
+    /**
+     * Picks a random length for every axis of the first room.
+     */
     private EnumMap<Axis, Integer> pickRoomLengths() {
         EnumMap<Axis, Integer> roomLengths = new EnumMap<>(Axis.class);
 

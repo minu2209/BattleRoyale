@@ -87,6 +87,9 @@ public class StructureFactory {
         return exitWall.getTail().movedBy(exitWall.getDirection(), doorIndex);
     }
 
+    /**
+     * Places the doors of the wall line, starting at the first door cell.
+     */
     private void giveDoorsTo(WallLine wallLine, GridPosition firstDoorCell) {
         wallLine.setDoorOrigin(firstDoorCell);
         wallLine.setState(WallState.HAS_DOORS);

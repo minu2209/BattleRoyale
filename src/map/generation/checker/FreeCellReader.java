@@ -15,6 +15,9 @@ class FreeCellReader {
     private final Cell[][] grid; // read only, indexed [x][y]
 
     // --- CONSTRUCTORS ---
+    /**
+     * Creates a reader over the given grid of cells.
+     */
     FreeCellReader(Cell[][] grid) {
         this.grid = grid;
     }
@@ -97,14 +100,14 @@ class FreeCellReader {
      * Returns true if the position is inside the grid.
      */
     private boolean isInsideGrid(GridPosition position) {
-        int x = position.x();
-        int y = position.y();
+        int columnIndex = position.x();
+        int rowIndex = position.y();
 
-        boolean isXInsideGrid = isIndexInside(x, this.grid.length);
+        boolean isXInsideGrid = isIndexInside(columnIndex, this.grid.length);
         if (!isXInsideGrid) {
             return false;
         }
-        return isIndexInside(y, this.grid[x].length);
+        return isIndexInside(rowIndex, this.grid[columnIndex].length);
     }
 
     /**

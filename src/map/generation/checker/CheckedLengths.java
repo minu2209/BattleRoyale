@@ -12,6 +12,9 @@ import helpers.enums.Axis;
  */
 public final class CheckedLengths {
     // --- CONSTRUCTORS ---
+    /**
+     * Blocks creating objects, because the class only holds static functions.
+     */
     private CheckedLengths() {
     }
 

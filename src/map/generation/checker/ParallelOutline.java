@@ -33,6 +33,9 @@ class ParallelOutline implements IOutline {
     }
 
     // --- FUNCS ---
+    /**
+     * Plans the walls of the outline for the given lengths of the room.
+     */
     @Override
     public List<PlannedWall> planWalls(EnumMap<Axis, Integer> lengths) {
         int baseLength = lengths.get(this.wallDirection.getAxis());
@@ -45,6 +48,9 @@ class ParallelOutline implements IOutline {
         return List.of(firstWall, secondWall);
     }
 
+    /**
+     * Measures how to fix each axis when a wall hits something.
+     */
     @Override
     public List<AxisFix> measureFixes(WallHit hit, EnumMap<Axis, Integer> lengths) {
         Axis lengthAxis = this.wallDirection.getAxis();

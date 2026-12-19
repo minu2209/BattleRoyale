@@ -14,8 +14,8 @@ import map.MapProblemLog;
  */
 public class FloorArea {
     // --- GLOBAL VARS ---
-    private final GridPosition lowestCorner; // lowest x and lowest y, both included
-    private final GridPosition highestCorner; // highest x and highest y, both included
+    private final GridPosition lowestCorner; // lowest columnIndex and lowest rowIndex, both included
+    private final GridPosition highestCorner; // highest columnIndex and highest rowIndex, both included
 
     // --- CONSTRUCTORS ---
     /**
@@ -43,9 +43,9 @@ public class FloorArea {
      * be inside the grid, which the space checker has already made sure of.
      */
     public void fill(Cell[][] cellGrid) {
-        for (int x = this.lowestCorner.x(); x <= this.highestCorner.x(); x++) {
-            for (int y = this.lowestCorner.y(); y <= this.highestCorner.y(); y++) {
-                cellGrid[x][y] = new Floor();
+        for (int columnIndex = this.lowestCorner.x(); columnIndex <= this.highestCorner.x(); columnIndex++) {
+            for (int rowIndex = this.lowestCorner.y(); rowIndex <= this.highestCorner.y(); rowIndex++) {
+                cellGrid[columnIndex][rowIndex] = new Floor();
             }
         }
     }
@@ -61,8 +61,20 @@ public class FloorArea {
             throw MapProblemLog.logRejectedArgument(FloorArea.class, "No first inner corner was assigned to the floor area");
         }
         if (secondInnerCorner == null) {
-            throw MapProblemLog.logRejectedArgument(FloorArea.class, "No second inner corner was assigned to the floor area");
+            throw MapProblemLog.logRejectedArgument(FloorArea.class,
+                    "No second inner corner was assigned to the floor area");
         }
+    }
+
+    /**
+     * Returns the position at the middle of the floor, rounded down. It is always
+     * a floor cell, because the area is a full rectangle.
+     */
+    public GridPosition findMiddlePosition() {
+        int middleX = (this.lowestCorner.x() + this.highestCorner.x()) / 2;
+        int middleY = (this.lowestCorner.y() + this.highestCorner.y()) / 2;
+
+        return new GridPosition(middleX, middleY);
     }
 
     // --- GETTERS & SETTERS ---

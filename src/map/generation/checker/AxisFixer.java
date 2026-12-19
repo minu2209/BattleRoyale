@@ -14,6 +14,9 @@ class AxisFixer {
     private final FreeCellReader freeCellReader;
 
     // --- CONSTRUCTORS ---
+    /**
+     * Creates a fixer that reads the free cells through the given reader.
+     */
     AxisFixer(FreeCellReader freeCellReader) {
         this.freeCellReader = freeCellReader;
     }

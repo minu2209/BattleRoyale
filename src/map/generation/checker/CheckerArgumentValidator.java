@@ -13,6 +13,9 @@ import map.MapProblemLog;
  */
 final class CheckerArgumentValidator {
     // --- CONSTRUCTORS ---
+    /**
+     * Blocks creating objects, because the class only holds static functions.
+     */
     private CheckerArgumentValidator() {
     }
 

@@ -11,6 +11,9 @@ import map.MapProblemLog;
  */
 final class WallLineArgumentValidator {
     // --- CONSTRUCTORS ---
+    /**
+     * Blocks creating objects, because the class only holds static functions.
+     */
     private WallLineArgumentValidator() {
     }
 

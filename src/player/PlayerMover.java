@@ -19,6 +19,9 @@ public class PlayerMover {
     private final Player player;
 
     // --- CONSTRUCTORS ---
+    /**
+     * Creates a mover for the player on the map in the grid.
+     */
     public PlayerMover(Cell[][] cellGrid, Player player) {
         this.cellGrid = cellGrid;
         this.player = player;
@@ -45,6 +48,10 @@ public class PlayerMover {
     }
 
     // --- HELPER FUNCS ---
+    /**
+     * Takes the player off its old cell and puts it on the target one, opens it if it is a door and
+     * notifies its listeners.
+     */
     private void moveToCell(GridPosition targetPosition, Cell targetCell) {
         GridPosition oldPosition = this.player.getPosition();
         Cell oldCell = this.cellGrid[oldPosition.x()][oldPosition.y()];
@@ -56,6 +63,9 @@ public class PlayerMover {
         targetCell.notifyListeners();
     }
 
+    /**
+     * Opens the cell if it is a door, and does nothing for any other cell.
+     */
     private void openIfDoor(Cell cell) {
         if (cell instanceof Door door) {
             door.open();
@@ -76,6 +86,9 @@ public class PlayerMover {
         return !cell.hasEntity();
     }
 
+    /**
+     * Returns true if the position is inside the grid on both axes.
+     */
     private boolean isInsideGrid(GridPosition position) {
         if (!isCoordinateInside(position.x(), this.cellGrid.length)) {
             return false;
@@ -83,6 +96,9 @@ public class PlayerMover {
         return isCoordinateInside(position.y(), this.cellGrid[0].length);
     }
 
+    /**
+     * Returns true if the coordinate is 0 or more and below the size of the grid on its axis.
+     */
     private boolean isCoordinateInside(int coordinate, int gridSize) {
         if (coordinate < 0) {
             return false;
