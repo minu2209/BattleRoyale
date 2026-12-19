@@ -1,51 +1,48 @@
 package map;
 
 // --- LIBS ---
-import helpers.interfaces.IReactToPlayer;
-import java.util.List;
-import java.util.ArrayList;
 import helpers.ansi.BackgroundColor;
 import helpers.ansi.GlyphFormat;
+import helpers.interfaces.IGetFormat;
+import helpers.interfaces.IReactToPlayer;
+import java.util.ArrayList;
+import java.util.List;
 
 /**
- * One position of the map: its background colour, the glyph drawn over it,
- * whether
- * the player can walk on it, and the listeners to notify when the player steps
- * on it.
+ * One position of the map. It has a background colour, a flag that says whether
+ * the player can walk on it, the listeners to notify when the player steps on
+ * it, and one slot for whatever stands on it (the player, an enemy, a chest).
+ * Its own class answers how the terrain looks (getFormat): a wall, a floor or a
+ * door. The terrain look is never replaced when something stands on the cell, so
+ * it shows again when the slot is cleared.
  */
-public class Cell {
+public abstract class Cell implements IGetFormat {
     // --- GLOBAL VARS ---
     private BackgroundColor backgroundColor;
-    private GlyphFormat glyph;
     private final boolean walkable;
     private final List<IReactToPlayer> listeners = new ArrayList<>();
+    private IGetFormat entity; // null while nothing stands on the cell
 
     // --- CONSTRUCTORS ---
     /**
-     * Creates a cell with a background colour and the glyph drawn over it.
+     * Creates a cell with a background colour.
      * Listeners are added later with subscribe.
      *
-     * @throws IllegalArgumentException if the background colour or the glyph is
-     *                                  null
+     * @throws IllegalArgumentException if the background colour is null
      */
-    public Cell(BackgroundColor backgroundColor, GlyphFormat glyph, boolean walkable) {
+    protected Cell(BackgroundColor backgroundColor, boolean walkable) {
         if (backgroundColor == null) {
-            throw new IllegalArgumentException("No background colour was assigned to the cell");
+            throw MapProblemLog.logRejectedArgument(this.getClass(), "No background colour was assigned to the cell");
         }
         this.backgroundColor = backgroundColor;
-        setGlyph(glyph);
         this.walkable = walkable;
     }
 
     /**
      * Creates a cell with no background colour, so it shows the terminal's default
-     * colour.
-     * Listeners are added later with subscribe.
-     *
-     * @throws IllegalArgumentException if the glyph is null
+     * colour. Listeners are added later with subscribe.
      */
-    public Cell(GlyphFormat glyph, boolean walkable) {
-        setGlyph(glyph);
+    protected Cell(boolean walkable) {
         this.walkable = walkable;
     }
 
@@ -67,8 +64,7 @@ public class Cell {
 
     /**
      * Calls reactToPlayer on every listener. Returns at once when there are none,
-     * which
-     * is the case of a wall.
+     * which is the case of a wall.
      */
     public void notifyListeners() {
         if (listeners.isEmpty()) { // Guard clause for the wall case
@@ -81,6 +77,48 @@ public class Cell {
         }
     }
 
+    /**
+     * Puts the owner of whatever stands on this cell in its slot. It replaces
+     * whatever was in the slot, so the caller checks hasEntity first when that
+     * matters, as the spawner does.
+     *
+     * @throws IllegalArgumentException if the entity is null, use clearEntity to
+     *                                  empty the slot
+     */
+    public void setEntity(IGetFormat entity) {
+        if (entity == null) {
+            throw MapProblemLog.logRejectedArgument(this.getClass(),
+                    "No entity was assigned to the cell, use clearEntity to empty it");
+        }
+        this.entity = entity;
+    }
+
+    /**
+     * Empties the slot, so the cell shows its terrain look again.
+     */
+    public void clearEntity() {
+        this.entity = null;
+    }
+
+    /**
+     * Returns true if something stands on this cell.
+     */
+    public boolean hasEntity() {
+        return this.entity != null;
+    }
+
+    /**
+     * Returns the look the screen shows for this cell: the one of what stands on
+     * it when there is something, otherwise the terrain look. The background
+     * always comes from the cell, see getBackgroundColor.
+     */
+    public GlyphFormat getVisibleFormat() {
+        if (this.entity == null) {
+            return this.getFormat();
+        }
+        return this.entity.getFormat();
+    }
+
     // --- GETTERS & SETTERS ---
     /**
      * Returns the background colour, or null if the cell has none, so it shows the
@@ -91,29 +129,10 @@ public class Cell {
     }
 
     /**
-     * Returns the glyph drawn over the background.
-     */
-    public GlyphFormat getGlyph() {
-        return this.glyph;
-    }
-
-    /**
      * Returns true if the player can step on this cell.
      */
     public boolean isWalkable() {
         return this.walkable;
-    }
-
-    /**
-     * Replaces the glyph drawn over the background.
-     *
-     * @throws IllegalArgumentException if the glyph is null
-     */
-    public final void setGlyph(GlyphFormat glyph) {
-        if (glyph == null) {
-            throw new IllegalArgumentException("No glyph was assigned to the cell");
-        }
-        this.glyph = glyph;
     }
 
     /**

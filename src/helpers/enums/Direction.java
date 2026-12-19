@@ -8,6 +8,7 @@ public enum Direction {
     WEST(Axis.X, -1, 0); // draws the top wall; left on screen
 
     // --- GLOBAL VARS ---
+    private static final int POSITIONS_TO_THE_OPPOSITE_DIRECTION = 2;
     private final Axis axis;
     private final int movementInX;
     private final int movementInY;
@@ -30,5 +31,26 @@ public enum Direction {
 
     public int getMovementInY() {
         return this.movementInY;
+    }
+
+    // --- FUNCS ---
+    /**
+     * Returns the direction that many positions ahead of this one in the cycle
+     * SOUTH, EAST, NORTH, WEST, going back to SOUTH after WEST. It relies on the
+     * order of the constants, as the comment on the enum says.
+     */
+    public Direction getDirectionAheadInCycle(int positionsAhead) {
+        Direction[] cycle = values();
+        int positionInCycle = (this.ordinal() + positionsAhead) % cycle.length;
+
+        return cycle[positionInCycle];
+    }
+
+    /**
+     * Returns the direction that points the other way: SOUTH for NORTH, WEST for
+     * EAST, and so on. It is two positions ahead in the cycle.
+     */
+    public Direction getOppositeDirection() {
+        return getDirectionAheadInCycle(POSITIONS_TO_THE_OPPOSITE_DIRECTION);
     }
 }
