@@ -1,6 +1,6 @@
-package character.states;
+package characters.states;
 
-import character.Character;
+import characters.Character;
 
 // == Interfaz CharacterState ===========================================
 // Define los distintos estados que puede tener un personaje
