@@ -1,0 +1,251 @@
+// Copyright 2015 Christian d'Heureuse, Inventec Informatik AG, Zurich, Switzerland
+// www.source-code.biz, www.inventec.ch/chdh
+//
+// This module is multi-licensed and may be used under the terms of any of the following licenses:
+//
+//  LGPL, GNU Lesser General Public License, V2.1 or later, http://www.gnu.org/licenses/lgpl.html
+//  EPL, Eclipse Public License, V1.0 or later, http://www.eclipse.org/legal
+//
+// Please contact the author if you need another license.
+// This module is provided "as is", without warranties of any kind.
+//
+// Home page: http://www.source-code.biz/snippets/java/RawConsoleInput
+
+package helpers.terminal;
+
+import java.io.InputStream;
+import java.io.IOException;
+import java.nio.ByteBuffer;
+import java.nio.CharBuffer;
+import java.nio.charset.Charset;
+import java.nio.charset.CharsetDecoder;
+import java.nio.charset.CodingErrorAction;
+import com.sun.jna.Library;
+import com.sun.jna.Native;
+import com.sun.jna.Pointer;
+import helpers.terminal.WindowsConsoleMode.Kernel32Defs;
+import helpers.terminal.UnixConsoleMode.Termios;
+import helpers.terminal.UnixConsoleMode.LibcDefs;
+import helpers.os.OperatingSystem;
+
+/**
+ * A JNA based driver for reading single characters from the console.
+ *
+ * <p>
+ * This class is used for console mode programs.
+ * It supports non-blocking reads of single key strokes without echo.
+ */
+public class RawConsoleInput {
+
+    private static final int invalidKey = 0xFFFE;
+    private static final String invalidKeyStr = String.valueOf((char) invalidKey);
+
+    private static boolean initDone;
+    private static boolean stdinIsConsole;
+    private static boolean consoleModeAltered;
+
+    /**
+     * Reads a character from the console without echo.
+     *
+     * @param wait
+     *             <code>true</code> to wait until an input character is available,
+     *             <code>false</code> to return immediately if no character is
+     *             available.
+     * @return
+     *         -2 if <code>wait</code> is <code>false</code> and no character is
+     *         available.
+     *         -1 on EOF.
+     *         Otherwise an Unicode character code within the range 0 to 0xFFFF.
+     */
+    public static int read(boolean wait) throws IOException {
+        if (OperatingSystem.isWindows()) {
+            return readWindows(wait);
+        } else {
+            return readUnix(wait);
+        }
+    }
+
+    /**
+     * Resets console mode to normal line mode with echo.
+     *
+     * <p>
+     * On Windows this method re-enables Ctrl-C processing.
+     *
+     * <p>
+     * On Unix this method switches the console back to echo mode.
+     * read() leaves the console in non-echo mode.
+     */
+    public static void resetConsoleMode() throws IOException {
+        if (OperatingSystem.isWindows()) {
+            resetConsoleModeWindows();
+        } else {
+            resetConsoleModeUnix();
+        }
+    }
+
+    // --- Windows
+    // ------------------------------------------------------------------
+
+    // The Windows version uses _kbhit() and _getwch() from msvcrt.dll.
+
+    private static Msvcrt msvcrt;
+    private static Pointer consoleHandle;
+    private static int originalConsoleMode;
+
+    private static int readWindows(boolean wait) throws IOException {
+        initWindows();
+        if (!stdinIsConsole) {
+            int c = msvcrt.getwchar();
+            if (c == 0xFFFF) {
+                c = -1;
+            }
+            return c;
+        }
+        consoleModeAltered = true;
+        WindowsConsoleMode.setConsoleMode(consoleHandle, originalConsoleMode & ~Kernel32Defs.ENABLE_PROCESSED_INPUT);
+        // ENABLE_PROCESSED_INPUT must remain off to prevent Ctrl-C from beeing
+        // processed by the system
+        // while the program is not within getwch().
+        if (!wait && msvcrt._kbhit() == 0) {
+            return -2;
+        } // no key available
+        return getwch();
+    }
+
+    private static int getwch() {
+        int c = msvcrt._getwch();
+        if (c == 0 || c == 0xE0) { // Function key or arrow key
+            c = msvcrt._getwch();
+            if (c >= 0 && c <= 0x18FF) {
+                return 0xE000 + c;
+            } // construct key code in private Unicode range
+            return invalidKey;
+        }
+        if (c < 0 || c > 0xFFFF) {
+            return invalidKey;
+        }
+        return c;
+    } // normal key
+
+    private static synchronized void initWindows() throws IOException {
+        if (initDone) {
+            return;
+        }
+        msvcrt = Native.load("msvcrt", Msvcrt.class);
+        try {
+            consoleHandle = WindowsConsoleMode.getStdHandle(Kernel32Defs.STD_INPUT_HANDLE);
+            originalConsoleMode = WindowsConsoleMode.getConsoleMode(consoleHandle);
+            stdinIsConsole = true;
+        } catch (IOException e) {
+            stdinIsConsole = false;
+        }
+        initDone = true;
+    }
+
+    private static void resetConsoleModeWindows() throws IOException {
+        if (!initDone || !stdinIsConsole || !consoleModeAltered) {
+            return;
+        }
+        WindowsConsoleMode.setConsoleMode(consoleHandle, originalConsoleMode);
+        consoleModeAltered = false;
+    }
+
+    private static interface Msvcrt extends Library {
+        int _kbhit();
+
+        int _getwch();
+
+        int getwchar();
+    }
+
+    // --- Unix
+    // ---------------------------------------------------------------------
+
+    // The Unix version uses tcsetattr() to switch the console to non-canonical
+    // mode,
+    // System.in.available() to check whether data is available and System.in.read()
+    // to read bytes from the console.
+    // A CharsetDecoder is used to convert bytes to characters.
+
+    private static CharsetDecoder charsetDecoder;
+    private static Termios originalTermios;
+    private static Termios rawTermios;
+    private static Termios intermediateTermios;
+
+    private static int readUnix(boolean wait) throws IOException {
+        initUnix();
+        if (!stdinIsConsole) { // STDIN is not a console
+            return readSingleCharFromByteStream(System.in);
+        }
+        consoleModeAltered = true;
+        UnixConsoleMode.setTerminalAttrs(LibcDefs.STDIN_FILENO, rawTermios); // switch off canonical mode, echo and signals
+        try {
+            if (!wait && System.in.available() == 0) {
+                return -2;
+            } // no input available
+            return readSingleCharFromByteStream(System.in);
+        } finally {
+            UnixConsoleMode.setTerminalAttrs(LibcDefs.STDIN_FILENO, intermediateTermios);
+        }
+    } // reset some console attributes
+
+    private static int readSingleCharFromByteStream(InputStream inputStream) throws IOException {
+        byte[] inBuf = new byte[4];
+        int inLen = 0;
+        while (true) {
+            if (inLen >= inBuf.length) { // input buffer overflow
+                return invalidKey;
+            }
+            int b = inputStream.read(); // read next byte
+            if (b == -1) { // EOF
+                return -1;
+            }
+            inBuf[inLen++] = (byte) b;
+            int c = decodeCharFromBytes(inBuf, inLen);
+            if (c != -1) {
+                return c;
+            }
+        }
+    }
+
+    // (This method is synchronized because the charsetDecoder must only be used by
+    // a single thread at once.)
+    private static synchronized int decodeCharFromBytes(byte[] inBytes, int inLen) {
+        charsetDecoder.reset();
+        charsetDecoder.onMalformedInput(CodingErrorAction.REPLACE);
+        charsetDecoder.replaceWith(invalidKeyStr);
+        ByteBuffer in = ByteBuffer.wrap(inBytes, 0, inLen);
+        CharBuffer out = CharBuffer.allocate(1);
+        charsetDecoder.decode(in, out, false);
+        if (out.position() == 0) {
+            return -1;
+        }
+        return out.get(0);
+    }
+
+    private static synchronized void initUnix() throws IOException {
+        if (initDone) {
+            return;
+        }
+        stdinIsConsole = UnixConsoleMode.isTerminal(LibcDefs.STDIN_FILENO);
+        charsetDecoder = Charset.defaultCharset().newDecoder();
+        if (stdinIsConsole) {
+            originalTermios = UnixConsoleMode.getTerminalAttrs(LibcDefs.STDIN_FILENO);
+            rawTermios = new Termios(originalTermios);
+            rawTermios.c_lflag &= ~(LibcDefs.ICANON | LibcDefs.ECHO | LibcDefs.ECHONL | LibcDefs.ISIG);
+            intermediateTermios = new Termios(rawTermios);
+            intermediateTermios.c_lflag |= LibcDefs.ICANON;
+            // Canonical mode can be switched off between the read() calls, but echo must
+            // remain disabled.
+        }
+        initDone = true;
+    }
+
+    private static void resetConsoleModeUnix() throws IOException {
+        if (!initDone || !stdinIsConsole || !consoleModeAltered) {
+            return;
+        }
+        UnixConsoleMode.setTerminalAttrs(LibcDefs.STDIN_FILENO, originalTermios);
+        consoleModeAltered = false;
+    }
+}

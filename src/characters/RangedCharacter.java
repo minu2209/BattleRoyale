@@ -1,14 +1,14 @@
 package characters;
 
+import characters.attacks.AttackStrategy;
 import weapons.Weapon;
 
-// == Clase abstracta RangedCharacter ===================================
-// Representa un personaje de combate a distancia
+// == Clase abstracta RangedCharacter ==================================
+// Representa un personaje de combate a distancia.
 public abstract class RangedCharacter extends Character {
 
-    // == Constructor ====================================================
-    public RangedCharacter(String name, int maxHealth, int defense, int speed, Weapon weapon) {
-        super(name, maxHealth, defense, speed, weapon);
+    // == Constructor ==================================================
+    protected RangedCharacter(String name, int maxHealth, int defense, int speed, Weapon weapon, AttackStrategy attackStrategy) {
+        super(name, maxHealth, defense, speed, weapon, attackStrategy);
     }
 }
-/// #H1 Hola

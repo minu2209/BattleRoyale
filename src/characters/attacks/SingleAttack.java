@@ -3,20 +3,30 @@ package characters.attacks;
 import characters.Character;
 import java.util.List;
 
-// == Clase SingleAttack ================================================
-// Implementa una estrategia de ataque a objetivo único.
+// == Clase SingleAttack ===============================================
+// Ataque a un único objetivo.
 public class SingleAttack extends BaseAttack {
 
-    // == Selección de objetivos ========================================
-    // Solo golpea al primer objetivo de la lista
+    // == Selección de objetivos =======================================
     @Override
-    protected List<Character> selectTargets(List<Character> targets) {
-        return List.of(targets.getFirst());
+    protected List<Character> selectTargets(List<Character> aliveTargets) {
+        return List.of(aliveTargets.getFirst());
     }
 
-    // == Mensaje del ataque ============================================
+    // == Mensajes del ataque ==========================================
     @Override
-    protected String getAttackMessage(Character attacker) {
-        return attacker.getName() + " attacks!";
+    protected String describeAttack(Character attacker) {
+        return "";
+    }
+
+    @Override
+    protected String describeHit(Character attacker, Character target, int damage) {
+        return attacker.getName() + " attacks " + target.getName() + " dealing " + damage + " damage";
+    }
+
+    // == Tipo de ataque ===============================================
+    @Override
+    public boolean isAreaAttack() {
+        return false;
     }
 }

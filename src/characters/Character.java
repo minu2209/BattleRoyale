@@ -1,98 +1,108 @@
 package characters;
 
-import characters.attacks.AtackStrategy;
+import characters.attacks.AttackStrategy;
 import characters.states.CharacterState;
-import characters.states.CharacterStates;
 import weapons.Weapon;
 import java.util.List;
 
-// == Clase abstracta Character =========================================
-public abstract class Character {
+// == Clase abstracta Character ========================================
+// Representa un personaje genérico del juego.
+public abstract class Character implements Comparable<Character> {
 
-    // == Atributos =====================================================
+    // == Atributos ====================================================
     private final String name;
     private final int maxHealth;
-    private int currentHealth;
-    private int defense;
     private final int speed;
     private final Weapon weapon;
-    private CharacterState state;
-    private AttackStrategy attackStrategy;
+    private final AttackStrategy attackStrategy;
+    private int currentHealth;
+    private int defense;
+    private CharacterState state = CharacterState.ALIVE;
 
-    // == Constructor ====================================================
-    public Character(String name, int maxHealth, int defense, int speed, Weapon weapon) {
+    // == Constructor ==================================================
+    protected Character(String name, int maxHealth, int defense, int speed, Weapon weapon, AttackStrategy attackStrategy) {
         this.name = name;
-        this. maxHealth = maxHealth;
+        this.maxHealth = maxHealth;
         this.currentHealth = maxHealth;
         this.defense = defense;
         this.speed = speed;
         this.weapon = weapon;
-        this.state = CharacterStates.alive();
+        this.attackStrategy = attackStrategy;
     }
 
-    // == Métodos abstractos ==============================================
-    // Cada subclase describe su habilidad especial
+    // == Habilidad especial ===========================================
+    // Descripción de la habilidad especial de cada personaje.
     public abstract String getSpecialAbilityDescription();
 
-    // Cada subclase devuelve su tipo como texto
-    public abstract String getCharacterType();
+    // Daño extra que el atacante suma a su ataque.
+    public int calculateAttackBonus() { return 0; }
 
-    // == Sistema de combate ===============================================
-    // Aplica el daño restando la defensa y devuelve el daño que se ha aplicado realmente
+    // Efecto del atacante sobre cada objetivo golpeado.
+    public String applySpecialEffect(Character target) { return ""; }
+
+    // Reacción del objetivo después de recibir un golpe.
+    public String onHitBy(Character attacker) { return ""; }
+
+    // == Sistema de combate ===========================================
+    // Aplica el daño restando la defensa y devuelve el daño efectivo.
     public int receiveDamage(int rawDamage) {
-        int effectiveDamage = Math.max(0, rawDamage - defense);
-        return receivePureDamage(effectiveDamage);
+        return receivePureDamage(Math.max(0, rawDamage - defense));
     }
 
-    // Aplica el daño directamente, ignorando la defensa, y devuelve el daño aplicado
+    // Aplica el daño ignorando la defensa y devuelve el daño aplicado.
     public int receivePureDamage(int damage) {
         currentHealth = Math.max(0, currentHealth - damage);
-
-        // Si la vida llega a 0, pasa automaticamente a estado Muerto
         if (currentHealth == 0) {
-            state = CharacterStates.dead();
+            state = CharacterState.DEAD;
         }
-
         return damage;
     }
 
-    // Indica si el personaje sigue vivo
-    public boolean isAlive() {return currentHealth > 0;}
+    public String performAttack(List<Character> targets) {
+        return attackStrategy.executeAttack(this, targets);
+    }
 
-    // Comprueba si el personaje puede actuar segun su estado
-    public boolean canAct() {return state.canAct(this);}
+    public void applyDifficultyBonus(int defenseBonus) {
+        defense += defenseBonus;
+    }
 
-    // Ejectua el ataque usando la estrategia asignada
-    public String performAttacl(List<Character> targets) {return attackStrategy.executeAttack(this, targets);}
+    // == Estado =======================================================
+    public boolean isAlive() { return currentHealth > 0; }
 
-    // Aplica el bonus de defensa dependiendo de la dificultad
-    public void applyDifficultyBonus(int defenseBonus) {this.defense += defenseBonus;}
+    public boolean canAct() { return state.canAct(); }
 
-    // Notifica quien ataca
-    public void onAttackedBy(Character attacker) {}
+    public void stun() { state = state.stun(); }
 
-    // == Getters ========================================================
-    public String getName() {return this.name;}
-    public int getMaxHealth() {return this.maxHealth;}
-    public int getCurrentHealth() {return this.currentHealth;}
-    public int getDefense() {return this.defense;}
-    public int getSpeed() {return this.speed;}
-    public Weapon getWeapon() {return this.weapon;}
-    public CharacterState getState() {return this.state;}
+    // Pierde el turno; si estaba aturdido, se recupera.
+    public void loseTurn() { state = state.loseTurn(); }
 
-    // == Setters ========================================================
-    public void setState(CharacterState state) {this.state = state;}
+    // == Getters ======================================================
+    public String getName() { return name; }
+    public int getMaxHealth() { return maxHealth; }
+    public int getCurrentHealth() { return currentHealth; }
+    public int getSpeed() { return speed; }
+    public Weapon getWeapon() { return weapon; }
+    public AttackStrategy getAttackStrategy() { return attackStrategy; }
 
-    // == Representacion textual =========================================
+    // Devuelve el nombre de la clase (Human, Dwarf, Wizard, Elf).
+    public String getCharacterType() { return getClass().getSimpleName(); }
+
+    // == Representación textual =======================================
     public String toString(boolean detailed) {
-        String base = "TYPE: " + getCharacterType()
-                + " | HP: " + currentHealth + "/" + maxHealth
-                + " | DEF: " + defense
-                + " | SPD: " + speed
-                + " | WEAPON: " + weapon;
+        String base = "TYPE: " + getCharacterType() + " | HP: " + currentHealth + "/" + maxHealth + " | DEF: " + defense + " | SPD: " + speed + " | WEAPON: " + weapon;
 
         return detailed ? base + "\nAbility -> " + getSpecialAbilityDescription() + "\n" : base;
     }
 
-    public String toString() {return toString(false);}
+    @Override
+    public String toString() {
+        return toString(false);
+    }
+
+    // == Ordenación ===================================================
+    // Ordena por vida actual (ascendente).
+    @Override
+    public int compareTo(Character other) {
+        return Integer.compare(currentHealth, other.currentHealth);
+    }
 }
