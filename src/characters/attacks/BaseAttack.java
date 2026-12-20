@@ -3,54 +3,60 @@ package characters.attacks;
 import characters.Character;
 import java.util.List;
 
-// == Clase abstracta BaseAttack ========================================
-// Contiene la lógica común a todos los ataques (patrón Template Method).
+// == Clase abstracta BaseAttack =======================================
+// Lógica común de todos los ataques (patrón Template Method).
 public abstract class BaseAttack implements AttackStrategy {
 
-    // Cada ataque decide a quién golpea (recibe solo objetivos vivos)
-    protected abstract List<Character> selectTargets(List<Character> targets);
+    // == Pasos que definen las subclases ==============================
+    // Elige a quién golpea el ataque.
+    protected abstract List<Character> selectTargets(List<Character> aliveTargets);
 
-    // Cada ataque decide cómo se anuncia
-    protected abstract String getAttackMessage(Character attacker);
+    // Texto inicial del ataque (puede ser vacío).
+    protected abstract String describeAttack(Character attacker);
 
+    // Texto de cada impacto.
+    protected abstract String describeHit(Character attacker, Character target, int damage);
+
+    // == Algoritmo común ==============================================
     @Override
-    public String executeAttack(Character attacker, List<Character> targets) {
-        // Descarta objetivos nulos o ya muertos
-        List<Character> aliveTargets = (targets == null) ? List.of()
-                : targets.stream().filter(Character::isAlive).toList();
+    public final String executeAttack(Character attacker, List<Character> targets) {
+        List<Character> aliveTargets = (targets == null) ? List.of() : targets.stream().filter(Character::isAlive).toList();
 
         if (aliveTargets.isEmpty()) {
             return attacker.getName() + " finds no target";
         }
 
-        StringBuilder log = new StringBuilder(getAttackMessage(attacker));
-
-        // El daño se calcula una vez por ataque
-        int totalDamage = attacker.getWeapon().calculateDamage() + attacker.getSpecialEffectBonus();
+        int totalDamage = attacker.getWeapon().calculateDamage() + attacker.calculateAttackBonus();
+        StringBuilder log = new StringBuilder(describeAttack(attacker));
 
         for (Character target : selectTargets(aliveTargets)) {
             int effectiveDamage = target.receiveDamage(totalDamage);
+            log.append(describeHit(attacker, target, effectiveDamage));
 
-            log.append("\n\t- ").append(target.getName())
-                    .append(" takes ").append(effectiveDamage).append(" damage");
-
-            // Efecto especial del atacante sobre el objetivo (p. ej. aturdir)
-            appendEffect(log, attacker.applySpecialEffect(target));
+            // Efecto especial del atacante sobre el objetivo.
+            appendIfPresent(log, attacker.applySpecialEffect(target));
 
             if (!target.isAlive()) {
                 log.append(", ").append(target.getName()).append(" has been defeated!");
+                continue;
             }
 
-            // Reacción del objetivo al golpe (p. ej. contraataque)
-            appendEffect(log, target.onHitBy(attacker));
+            // Reacción del objetivo al golpe (contraataque).
+            appendIfPresent(log, target.onHitBy(attacker));
+
+            // Si el contraataque ha matado al atacante, el ataque termina.
+            if (!attacker.isAlive()) {
+                break;
+            }
         }
         return log.toString();
     }
 
-    // Añade el texto de un efecto al log solo si ha ocurrido algo
-    private void appendEffect(StringBuilder log, String effect) {
+    // == Utilidades ===================================================
+    // Añade el texto de un efecto solo si ha ocurrido algo.
+    private static void appendIfPresent(StringBuilder log, String effect) {
         if (!effect.isEmpty()) {
-            log.append(" ").append(effect);
+            log.append(' ').append(effect);
         }
     }
 }
