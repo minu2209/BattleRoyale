@@ -15,15 +15,15 @@ import map.GridPosition;
 public class PlayerMover {
     // --- GLOBAL VARS ---
     private static final int CELLS_PER_STEP = 1;
-    private final Cell[][] cellGrid;
-    private final Player player;
+    private final Cell[][] mapGrid;
+    private final Avatar player;
 
     // --- CONSTRUCTORS ---
     /**
      * Creates a mover for the player on the map in the grid.
      */
-    public PlayerMover(Cell[][] cellGrid, Player player) {
-        this.cellGrid = cellGrid;
+    public PlayerMover(Cell[][] mapGrid, Avatar player) {
+        this.mapGrid = mapGrid;
         this.player = player;
     }
 
@@ -38,7 +38,7 @@ public class PlayerMover {
         if (!isInsideGrid(targetPosition)) {
             return false;
         }
-        Cell targetCell = this.cellGrid[targetPosition.x()][targetPosition.y()];
+        Cell targetCell = this.mapGrid[targetPosition.x()][targetPosition.y()];
 
         if (!canStepOn(targetCell)) {
             return false;
@@ -54,7 +54,7 @@ public class PlayerMover {
      */
     private void moveToCell(GridPosition targetPosition, Cell targetCell) {
         GridPosition oldPosition = this.player.getPosition();
-        Cell oldCell = this.cellGrid[oldPosition.x()][oldPosition.y()];
+        Cell oldCell = this.mapGrid[oldPosition.x()][oldPosition.y()];
 
         oldCell.clearEntity();
         targetCell.setEntity(this.player);
@@ -90,10 +90,10 @@ public class PlayerMover {
      * Returns true if the position is inside the grid on both axes.
      */
     private boolean isInsideGrid(GridPosition position) {
-        if (!isCoordinateInside(position.x(), this.cellGrid.length)) {
+        if (!isCoordinateInside(position.x(), this.mapGrid.length)) {
             return false;
         }
-        return isCoordinateInside(position.y(), this.cellGrid[0].length);
+        return isCoordinateInside(position.y(), this.mapGrid[0].length);
     }
 
     /**

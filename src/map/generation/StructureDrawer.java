@@ -14,7 +14,7 @@ import map.MapProblemLog;
  */
 public class StructureDrawer {
     // --- GLOBAL VARS ---
-    private final Cell[][] cellGrid; // indexed [x][y]
+    private final Cell[][] mapGrid; // indexed [x][y]
 
     // --- CONSTRUCTORS ---
     /**
@@ -22,11 +22,11 @@ public class StructureDrawer {
      *
      * @throws IllegalArgumentException if the grid is null
      */
-    public StructureDrawer(Cell[][] cellGrid) {
-        if (cellGrid == null) {
+    public StructureDrawer(Cell[][] mapGrid) {
+        if (mapGrid == null) {
             throw MapProblemLog.logRejectedArgument(StructureDrawer.class, "No grid was assigned to the structure drawer");
         }
-        this.cellGrid = cellGrid;
+        this.mapGrid = mapGrid;
     }
 
     // --- FUNCS ---
@@ -40,14 +40,14 @@ public class StructureDrawer {
     public void drawWallsThenDoorsThenFloors(List<WallLine> wallLines, List<FloorArea> floorAreas) {
         validateDrawArguments(wallLines, floorAreas);
 
-        for (WallLine wallLine : wallLines) {
-            wallLine.draw(this.cellGrid);
+        for (WallLine currentWallLine : wallLines) {
+            currentWallLine.draw(this.mapGrid);
         }
-        for (WallLine wallLine : wallLines) {
-            wallLine.drawDoors(this.cellGrid);
+        for (WallLine currentWallLine : wallLines) {
+            currentWallLine.drawDoors(this.mapGrid);
         }
-        for (FloorArea floorArea : floorAreas) {
-            floorArea.fill(this.cellGrid);
+        for (FloorArea currentFloorArea : floorAreas) {
+            currentFloorArea.fill(this.mapGrid);
         }
     }
 

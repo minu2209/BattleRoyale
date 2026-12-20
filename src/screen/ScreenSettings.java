@@ -1,11 +1,10 @@
 package screen;
 
 // --- LIBS ---
-import helpers.ansi.BackgroundColor;
-
 /**
  * The numbers that decide how much of the map fits on the screen. They are
- * constants so they are changed in one place. It has no instances.
+ * constants so they are changed in one place. The colours are in ColorPalette.
+ * It has no instances.
  */
 public final class ScreenSettings {
     // --- GLOBAL VARS ---
@@ -26,11 +25,8 @@ public final class ScreenSettings {
     public static final String CELL_SEPARATOR = " ";
     public static final String LINE_BREAK = "\n";
 
-    /**
-     * The background of the cells that are inside the zone of an enemy group.
-     * TODO: the shade of red is a placeholder, choose it yourself.
-     */
-    public static final BackgroundColor DANGER_ZONE_BACKGROUND = BackgroundColor.rgb(110, 0, 0);
+    // TODO: every glyph of the map is plain ASCII (# + ' . @ E), so any monospace font draws it. If fancier glyphs
+    // (box drawing, symbols) are used one day, add a fallback to ASCII for terminals whose font does not have them.
 
     // --- CONSTRUCTORS ---
     /**

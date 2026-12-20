@@ -19,20 +19,17 @@ import map.generation.checker.WallOfPair;
 class HallwayRoomPlanner {
     // --- GLOBAL VARS ---
     private static final int NO_HALLWAY_LENGTH = 0;
-    private static final int SMALLEST_HALLWAY_SHORTENING = 2;
     private final FreeSpaceChecker freeSpaceChecker;
-    private final LengthGenerator roomLengthGenerator = new LengthGenerator(
-            MapGenerationSettings.ROOM_MINIMUM_LENGTH, MapGenerationSettings.ROOM_MAXIMUM_LENGTH);
-    private final EnumMap<Axis, Integer> roomMinimumLengths = new EnumMap<>(Axis.class);
+    private final RoomLengthPicker roomLengthPicker;
 
     // --- CONSTRUCTORS ---
     /**
-     * Creates a planner that checks free space with the given checker.
+     * Creates a planner that checks free space with the given checker and picks the
+     * room lengths with the given picker.
      */
-    HallwayRoomPlanner(FreeSpaceChecker freeSpaceChecker) {
+    HallwayRoomPlanner(FreeSpaceChecker freeSpaceChecker, RoomLengthPicker roomLengthPicker) {
         this.freeSpaceChecker = freeSpaceChecker;
-        this.roomMinimumLengths.put(Axis.X, MapGenerationSettings.ROOM_MINIMUM_LENGTH);
-        this.roomMinimumLengths.put(Axis.Y, MapGenerationSettings.ROOM_MINIMUM_LENGTH);
+        this.roomLengthPicker = roomLengthPicker;
     }
 
     // --- FUNCS ---
@@ -46,7 +43,8 @@ class HallwayRoomPlanner {
         }
 
         Direction roomFirstDirection = start.towardSecondWall();
-        HallwayRoomAttempt attempt = new HallwayRoomAttempt(fittingHallwayLength, pickRoomLengths(),
+        EnumMap<Axis, Integer> pickedLengths = this.roomLengthPicker.pickRoomLengths();
+        HallwayRoomAttempt attempt = new HallwayRoomAttempt(fittingHallwayLength, pickedLengths,
                 roomFirstDirection.getAxis());
         while (attempt.getHallwayLength() >= MapGenerationSettings.HALLWAY_MINIMUM_LENGTH) {
             HallwayRoomPlan plan = tryToPlaceRoom(start, attempt, roomFirstDirection);
@@ -81,15 +79,15 @@ class HallwayRoomPlanner {
      */
     private HallwayRoomPlan tryToPlaceRoom(HallwayStart start, HallwayRoomAttempt attempt,
             Direction roomFirstDirection) {
-        HallwayEnd hallwayEnd = start.findEnd(attempt.getHallwayLength());
-        GridPosition firstEntryDoorCell = hallwayEnd.findFirstEntryDoorCell();
-        GridPosition roomOrigin = firstEntryDoorCell.movedBy(roomFirstDirection.getOppositeDirection(),
-                attempt.getEntryDoorIndex());
-        EnumMap<Axis, Integer> checkedLengths = this.freeSpaceChecker.checkRoomOutline(roomOrigin,
-                attempt.getRoomLengths(), this.roomMinimumLengths, roomFirstDirection);
+        GridPosition firstEntryDoorCell = start.findEnd(attempt.getHallwayLength()).findFirstEntryDoorCell();
+        GridPosition roomOrigin = findRoomOrigin(firstEntryDoorCell, attempt, roomFirstDirection);
+        EnumMap<Axis, Integer> checkedLengths = checkRoomOutline(roomOrigin, attempt, roomFirstDirection);
 
         if (CheckedLengths.hasAnyAxisFailed(checkedLengths)) {
-            reactToFailure(start, attempt, checkedLengths, roomFirstDirection.getAxis());
+            Axis hallwayAxis = start.heading().getAxis();
+
+            HallwayRoomAttemptAdjuster.adjustAfterFailure(attempt, checkedLengths, hallwayAxis,
+                    roomFirstDirection.getAxis());
             return null;
         }
         boolean isOriginUnchanged = attempt.adoptCheckedLengths(checkedLengths);
@@ -101,48 +99,25 @@ class HallwayRoomPlanner {
     }
 
     /**
-     * A failure along the hallway's axis shortens the hallway by the distance the
-     * checker found. A failure along the entry axis slides the room away by that
-     * distance, and when it cannot slide, shortens the hallway by 2.
+     * The room starts behind the first entry door cell, as many cells along the
+     * entry wall as the door index of the attempt says.
      */
-    private void reactToFailure(HallwayStart start, HallwayRoomAttempt attempt,
-            EnumMap<Axis, Integer> checkedLengths, Axis entryAxis) {
-        Axis hallwayAxis = start.heading().getAxis();
-        if (CheckedLengths.hasAxisFailed(checkedLengths, hallwayAxis)) {
-            int distance = CheckedLengths.getFailureDistance(checkedLengths, hallwayAxis);
-            attempt.shortenHallwayBy(Math.max(SMALLEST_HALLWAY_SHORTENING, roundDownToEven(distance)));
-            return;
-        }
+    private GridPosition findRoomOrigin(GridPosition firstEntryDoorCell, HallwayRoomAttempt attempt,
+            Direction roomFirstDirection) {
+        Direction towardRoomStart = roomFirstDirection.getOppositeDirection();
 
-        int slideDistance = roundUpToEven(CheckedLengths.getFailureDistance(checkedLengths, entryAxis));
-        boolean wasRoomSlid = attempt.trySlideRoomBy(slideDistance);
-        if (!wasRoomSlid) {
-            attempt.shortenHallwayBy(SMALLEST_HALLWAY_SHORTENING);
-        }
+        return firstEntryDoorCell.movedBy(towardRoomStart, attempt.getEntryDoorIndex());
     }
 
     /**
-     * Picks an even length between the room's min and max for each axis.
+     * Asks the space checker whether the room of the attempt fits at the origin,
+     * and returns the lengths it passed or the failure distances it found.
      */
-    private EnumMap<Axis, Integer> pickRoomLengths() {
-        EnumMap<Axis, Integer> roomLengths = new EnumMap<>(Axis.class);
+    private EnumMap<Axis, Integer> checkRoomOutline(GridPosition roomOrigin, HallwayRoomAttempt attempt,
+            Direction roomFirstDirection) {
+        EnumMap<Axis, Integer> minimumRoomLengths = this.roomLengthPicker.getMinimumRoomLengths();
 
-        roomLengths.put(Axis.X, this.roomLengthGenerator.pickRandomEvenLength());
-        roomLengths.put(Axis.Y, this.roomLengthGenerator.pickRandomEvenLength());
-        return roomLengths;
-    }
-
-    /**
-     * Rounds the number down to the nearest even number.
-     */
-    private int roundDownToEven(int number) {
-        return number - (number % 2);
-    }
-
-    /**
-     * Rounds the number up to the nearest even number.
-     */
-    private int roundUpToEven(int number) {
-        return number + (number % 2);
+        return this.freeSpaceChecker.checkRoomOutline(roomOrigin, attempt.getRoomLengths(), minimumRoomLengths,
+                roomFirstDirection);
     }
 }

@@ -2,8 +2,8 @@ package screen;
 
 // --- LIBS ---
 import characters.Character;
-import combat.AbilityCatalog;
-import combat.CombatAbility;
+import combat.abilities.AbilityCatalog;
+import combat.abilities.CombatAbility;
 import java.util.List;
 
 /**

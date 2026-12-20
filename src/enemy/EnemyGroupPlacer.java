@@ -28,8 +28,8 @@ public final class EnemyGroupPlacer {
      *
      * @throws IllegalArgumentException if the grid or the rooms are null
      */
-    public static List<EnemyGroup> placeOneGroupInEachRoomExceptFirst(Cell[][] cellGrid, List<Room> rooms) {
-        if (cellGrid == null) {
+    public static List<EnemyGroup> placeOneGroupInEachRoomExceptFirst(Cell[][] mapGrid, List<Room> rooms) {
+        if (mapGrid == null) {
             throw CombatProblemLog.logRejectedArgument(EnemyGroupPlacer.class, "No grid was assigned to the enemy placer");
         }
         if (rooms == null) {
@@ -38,7 +38,7 @@ public final class EnemyGroupPlacer {
 
         List<EnemyGroup> placedGroups = new ArrayList<>();
         for (int roomIndex = 1; roomIndex < rooms.size(); roomIndex++) {
-            placedGroups.add(placeGroupInMiddleOfRoom(cellGrid, rooms.get(roomIndex)));
+            placedGroups.add(placeGroupInMiddleOfRoom(mapGrid, rooms.get(roomIndex)));
         }
         return placedGroups;
     }
@@ -48,11 +48,11 @@ public final class EnemyGroupPlacer {
      * The middle of the floor of a room is always floor, because the floor area
      * is a full rectangle.
      */
-    private static EnemyGroup placeGroupInMiddleOfRoom(Cell[][] cellGrid, Room room) {
+    private static EnemyGroup placeGroupInMiddleOfRoom(Cell[][] mapGrid, Room room) {
         GridPosition middlePosition = room.getFloorArea().findMiddlePosition();
         EnemyGroup group = EnemyGroupFactory.createGroupAt(middlePosition, EnemySettings.MEMBERS_PER_GROUP);
 
-        cellGrid[middlePosition.x()][middlePosition.y()].setEntity(group);
+        mapGrid[middlePosition.x()][middlePosition.y()].setEntity(group);
         return group;
     }
 }

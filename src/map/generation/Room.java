@@ -21,7 +21,7 @@ public class Room {
     private static final int WALL_COUNT = 4;
     private static final int DIRECTION_INDEX_INCREASE = 5;
     private static final int FLOOR_MARGIN = 1; // the floor starts 1 cell inside the walls
-    private final List<WallLine> wallLines = new ArrayList<>();
+    private final List<WallLine> wallLines;
     private final FloorArea floorArea;
     private final Axis entryAxis; // the axis the entry wall runs along, NONE for the first room
 
@@ -37,15 +37,7 @@ public class Room {
             Axis entryAxis) {
         validateConstructorArguments(firstWallOrigin, firstDirection, lengths, entryAxis);
 
-        GridPosition wallOrigin = firstWallOrigin;
-        for (int wallNumber = 0; wallNumber < WALL_COUNT; wallNumber++) {
-            int directionIndex = wallNumber * DIRECTION_INDEX_INCREASE;
-            Direction wallDirection = firstDirection.getDirectionAheadInCycle(directionIndex);
-            WallLine wallLine = new WallLine(wallOrigin, wallDirection, lengths.get(wallDirection.getAxis()));
-
-            this.wallLines.add(wallLine);
-            wallOrigin = wallLine.getHead();
-        }
+        this.wallLines = buildWallLines(firstWallOrigin, firstDirection, lengths);
         this.floorArea = createFloorArea();
         this.entryAxis = entryAxis;
     }
@@ -57,9 +49,9 @@ public class Room {
     public List<WallLine> findWallLinesWithState(WallState state) {
         List<WallLine> foundWallLines = new ArrayList<>();
 
-        for (WallLine wallLine : this.wallLines) {
-            if (wallLine.getState() == state) {
-                foundWallLines.add(wallLine);
+        for (WallLine currentWallLine : this.wallLines) {
+            if (currentWallLine.getState() == state) {
+                foundWallLines.add(currentWallLine);
             }
         }
         return foundWallLines;
@@ -67,18 +59,35 @@ public class Room {
 
     // --- HELPER FUNCS ---
     /**
+     * Builds the four walls one after the other, each one starting where the
+     * previous one ends, turning along the Direction cycle.
+     */
+    private static List<WallLine> buildWallLines(GridPosition firstWallOrigin, Direction firstDirection,
+            EnumMap<Axis, Integer> lengths) {
+        List<WallLine> builtWallLines = new ArrayList<>();
+        GridPosition wallOrigin = firstWallOrigin;
+
+        for (int wallNumber = 0; wallNumber < WALL_COUNT; wallNumber++) {
+            int directionIndex = wallNumber * DIRECTION_INDEX_INCREASE;
+            Direction wallDirection = firstDirection.getDirectionAheadInCycle(directionIndex);
+            int wallLength = lengths.get(wallDirection.getAxis());
+            WallLine builtWallLine = new WallLine(wallOrigin, wallDirection, wallLength);
+
+            builtWallLines.add(builtWallLine);
+            wallOrigin = builtWallLine.getHead();
+        }
+        return builtWallLines;
+    }
+
+    /**
      * Makes the floor from the start of the first wall and the end of the second
-     * wall, which are opposite corners, shrunk by 1 on each side.
+     * wall, which are opposite corners, shrunk by the floor margin on each side.
      */
     private FloorArea createFloorArea() {
         GridPosition firstCorner = this.wallLines.get(0).getTail();
         GridPosition oppositeCorner = this.wallLines.get(1).getHead();
-        int lowestX = Math.min(firstCorner.x(), oppositeCorner.x()) + FLOOR_MARGIN;
-        int lowestY = Math.min(firstCorner.y(), oppositeCorner.y()) + FLOOR_MARGIN;
-        int highestX = Math.max(firstCorner.x(), oppositeCorner.x()) - FLOOR_MARGIN;
-        int highestY = Math.max(firstCorner.y(), oppositeCorner.y()) - FLOOR_MARGIN;
 
-        return new FloorArea(new GridPosition(lowestX, lowestY), new GridPosition(highestX, highestY));
+        return FloorArea.insideTheWalls(firstCorner, oppositeCorner, FLOOR_MARGIN);
     }
 
     /**

@@ -2,6 +2,10 @@ package combat;
 
 // --- LIBS ---
 import characters.Character;
+import combat.sides.Side;
+import combat.turns.ITurnChooser;
+import combat.turns.TurnChoice;
+import combat.turns.TurnQueue;
 import java.util.List;
 
 /**
@@ -9,7 +13,7 @@ import java.util.List;
  * combat log before the exception is thrown. It has no instances: every function
  * is static.
  */
-final class CombatArgumentValidator {
+public final class CombatArgumentValidator {
     // --- CONSTRUCTORS ---
     /**
      * Blocks creating objects, because the class only holds static functions.
@@ -23,7 +27,7 @@ final class CombatArgumentValidator {
      *                                  no living member, or the starting side or
      *                                  a turn chooser is null
      */
-    static void validateCombatArguments(List<Character> party, List<Character> enemies, Side startingSide,
+    public static void validateCombatArguments(List<Character> party, List<Character> enemies, Side startingSide,
             ITurnChooser partyChooser, ITurnChooser enemyChooser) {
         validateSideMembers(party, "party");
         validateSideMembers(enemies, "enemies");
@@ -42,7 +46,7 @@ final class CombatArgumentValidator {
      * @throws IllegalArgumentException if the choice, its ability or its target is
      *                                  null, or the target is not one of the living opponents
      */
-    static void validateTurnChoice(TurnChoice choice, List<Character> livingOpponents) {
+    public static void validateTurnChoice(TurnChoice choice, List<Character> livingOpponents) {
         if (choice == null) {
             throw CombatProblemLog.logRejectedArgument(Combat.class, "A turn chooser gave no choice");
         }
@@ -59,7 +63,7 @@ final class CombatArgumentValidator {
      * @throws IllegalArgumentException if a list is null or the list of the
      *                                  starting side is empty or has a null
      */
-    static void validateTurnQueueArguments(List<Character> startingSideMembers, List<Character> otherSideMembers) {
+    public static void validateTurnQueueArguments(List<Character> startingSideMembers, List<Character> otherSideMembers) {
         validateSideMembers(startingSideMembers, "starting side");
         if (otherSideMembers == null) {
             throw CombatProblemLog.logRejectedArgument(TurnQueue.class,

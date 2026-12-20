@@ -1,7 +1,7 @@
 package map;
 
 // --- LIBS ---
-import helpers.ansi.BackgroundColor;
+import helpers.ansi.color.BackgroundColor;
 import helpers.ansi.GlyphFormat;
 import helpers.interfaces.IGetFormat;
 import helpers.interfaces.IReactToPlayer;

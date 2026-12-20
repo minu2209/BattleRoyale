@@ -18,8 +18,8 @@ public class WalkScreenPrinter {
      * Creates a printer for the map in the grid, which paints the danger zones the
      * checker points out.
      */
-    public WalkScreenPrinter(Cell[][] cellGrid, TerminalScreen terminalScreen, IDangerZoneChecker dangerZoneChecker) {
-        this.frameDrawer = new FrameDrawer(cellGrid, terminalScreen.usesAnsiCodes(), dangerZoneChecker);
+    public WalkScreenPrinter(Cell[][] mapGrid, TerminalScreen terminalScreen, IDangerZoneChecker dangerZoneChecker) {
+        this.frameDrawer = new FrameDrawer(mapGrid, terminalScreen.usesAnsiCodes(), dangerZoneChecker);
         this.terminalScreen = terminalScreen;
     }
 

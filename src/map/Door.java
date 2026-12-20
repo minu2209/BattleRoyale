@@ -1,7 +1,9 @@
 package map;
 
 // --- LIBS ---
+import helpers.ansi.color.ForegroundColor;
 import helpers.ansi.GlyphFormat;
+import screen.ColorPalette;
 
 /**
  * One cell of a door. The player can always walk on it. It is closed until the
@@ -16,17 +18,16 @@ public class Door extends Cell {
      * shares the same GlyphFormat, so it must only be read, never changed.
      */
     public enum DoorState {
-        // TODO: pick the glyphs and colours of each state, they are yours to choose.
-        CLOSED("+"), // placeholder
-        OPEN("'"); // placeholder
+        CLOSED("+", ColorPalette.CLOSED_DOOR_FOREGROUND),
+        OPEN("'", ColorPalette.OPEN_DOOR_FOREGROUND);
 
         private final GlyphFormat format;
 
         /**
-         * Creates a door state with the glyph that is drawn for it.
+         * Creates a door state with the glyph that is drawn for it and its colour.
          */
-        DoorState(String glyph) {
-            this.format = new GlyphFormat(glyph);
+        DoorState(String glyph, ForegroundColor foregroundColor) {
+            this.format = new GlyphFormat(glyph, foregroundColor);
         }
 
         /**
@@ -42,7 +43,7 @@ public class Door extends Cell {
      * Creates a closed, walkable door cell.
      */
     public Door() {
-        super(true);
+        super(ColorPalette.FLOOR_BACKGROUND, true);
     }
 
     // --- FUNCS ---

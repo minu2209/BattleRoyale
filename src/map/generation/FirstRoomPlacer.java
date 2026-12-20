@@ -16,18 +16,16 @@ class FirstRoomPlacer {
     // --- GLOBAL VARS ---
     private static final Direction FIRST_DIRECTION = Direction.SOUTH;
     private final FreeSpaceChecker freeSpaceChecker;
-    private final LengthGenerator roomLengthGenerator = new LengthGenerator(
-            MapGenerationSettings.ROOM_MINIMUM_LENGTH, MapGenerationSettings.ROOM_MAXIMUM_LENGTH);
-    private final EnumMap<Axis, Integer> roomMinimumLengths = new EnumMap<>(Axis.class);
+    private final RoomLengthPicker roomLengthPicker;
 
     // --- CONSTRUCTORS ---
     /**
-     * Creates a placer that checks free space with the given checker.
+     * Creates a placer that checks free space with the given checker and picks the
+     * room lengths with the given picker.
      */
-    FirstRoomPlacer(FreeSpaceChecker freeSpaceChecker) {
+    FirstRoomPlacer(FreeSpaceChecker freeSpaceChecker, RoomLengthPicker roomLengthPicker) {
         this.freeSpaceChecker = freeSpaceChecker;
-        this.roomMinimumLengths.put(Axis.X, MapGenerationSettings.ROOM_MINIMUM_LENGTH);
-        this.roomMinimumLengths.put(Axis.Y, MapGenerationSettings.ROOM_MINIMUM_LENGTH);
+        this.roomLengthPicker = roomLengthPicker;
     }
 
     // --- FUNCS ---
@@ -36,10 +34,13 @@ class FirstRoomPlacer {
      * limit. The first room has no entry doors, so its entry axis is NONE.
      */
     Room placeFirstRoom() {
+        EnumMap<Axis, Integer> minimumRoomLengths = this.roomLengthPicker.getMinimumRoomLengths();
+
         for (int attempt = 0; attempt < MapGenerationSettings.FIRST_ROOM_ATTEMPT_LIMIT; attempt++) {
             GridPosition origin = pickRandomOrigin();
-            EnumMap<Axis, Integer> checkedLengths = this.freeSpaceChecker.checkRoomOutline(origin, pickRoomLengths(),
-                    this.roomMinimumLengths, FIRST_DIRECTION);
+            EnumMap<Axis, Integer> pickedLengths = this.roomLengthPicker.pickRoomLengths();
+            EnumMap<Axis, Integer> checkedLengths = this.freeSpaceChecker.checkRoomOutline(origin, pickedLengths,
+                    minimumRoomLengths, FIRST_DIRECTION);
 
             if (!CheckedLengths.hasAnyAxisFailed(checkedLengths)) {
                 return new Room(origin, FIRST_DIRECTION, checkedLengths, Axis.NONE);
@@ -59,16 +60,5 @@ class FirstRoomPlacer {
         int rowIndex = RandomInRange.pickBetweenInclusive(0, highestIndex);
 
         return new GridPosition(columnIndex, rowIndex);
-    }
-
-    /**
-     * Picks a random length for every axis of the first room.
-     */
-    private EnumMap<Axis, Integer> pickRoomLengths() {
-        EnumMap<Axis, Integer> roomLengths = new EnumMap<>(Axis.class);
-
-        roomLengths.put(Axis.X, this.roomLengthGenerator.pickRandomEvenLength());
-        roomLengths.put(Axis.Y, this.roomLengthGenerator.pickRandomEvenLength());
-        return roomLengths;
     }
 }

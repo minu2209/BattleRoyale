@@ -24,46 +24,83 @@ public class FloorArea {
      * @throws IllegalArgumentException if a corner is null
      */
     public FloorArea(GridPosition firstInnerCorner, GridPosition secondInnerCorner) {
-        validateConstructorArguments(firstInnerCorner, secondInnerCorner);
+        validateCornerArguments(firstInnerCorner, secondInnerCorner);
 
-        int lowestX = Math.min(firstInnerCorner.x(), secondInnerCorner.x());
-        int lowestY = Math.min(firstInnerCorner.y(), secondInnerCorner.y());
-        int highestX = Math.max(firstInnerCorner.x(), secondInnerCorner.x());
-        int highestY = Math.max(firstInnerCorner.y(), secondInnerCorner.y());
-
-        this.lowestCorner = new GridPosition(lowestX, lowestY);
-        this.highestCorner = new GridPosition(highestX, highestY);
+        this.lowestCorner = findLowestCorner(firstInnerCorner, secondInnerCorner);
+        this.highestCorner = findHighestCorner(firstInnerCorner, secondInnerCorner);
     }
 
     // --- FUNCS ---
+    /**
+     * Creates the floor that fits inside the walls of a rectangle, from two of
+     * its opposite wall corners: the rectangle shrunk by the margin on each side.
+     *
+     * @throws IllegalArgumentException if a corner is null
+     */
+    public static FloorArea insideTheWalls(GridPosition firstWallCorner, GridPosition oppositeWallCorner,
+            int margin) {
+        validateCornerArguments(firstWallCorner, oppositeWallCorner);
+
+        GridPosition lowestWallCorner = findLowestCorner(firstWallCorner, oppositeWallCorner);
+        GridPosition highestWallCorner = findHighestCorner(firstWallCorner, oppositeWallCorner);
+        GridPosition lowestInnerCorner = new GridPosition(lowestWallCorner.x() + margin, lowestWallCorner.y() + margin);
+        GridPosition highestInnerCorner = new GridPosition(highestWallCorner.x() - margin,
+                highestWallCorner.y() - margin);
+
+        return new FloorArea(lowestInnerCorner, highestInnerCorner);
+    }
+
     /**
      * Places a floor cell on every cell of the rectangle. It never checks what the
      * cell held before, because the walls and doors are drawn first and the floor
      * only covers the inside of them. The grid is indexed [x][y]. Every cell must
      * be inside the grid, which the space checker has already made sure of.
      */
-    public void fill(Cell[][] cellGrid) {
-        for (int columnIndex = this.lowestCorner.x(); columnIndex <= this.highestCorner.x(); columnIndex++) {
-            for (int rowIndex = this.lowestCorner.y(); rowIndex <= this.highestCorner.y(); rowIndex++) {
-                cellGrid[columnIndex][rowIndex] = new Floor();
+    public void fill(Cell[][] mapGrid) {
+        int firstColumnIndex = this.lowestCorner.x();
+        int lastColumnIndex = this.highestCorner.x();
+        int firstRowIndex = this.lowestCorner.y();
+        int lastRowIndex = this.highestCorner.y();
+
+        for (int columnIndex = firstColumnIndex; columnIndex <= lastColumnIndex; columnIndex++) {
+            for (int rowIndex = firstRowIndex; rowIndex <= lastRowIndex; rowIndex++) {
+                mapGrid[columnIndex][rowIndex] = new Floor();
             }
         }
     }
 
     // --- HELPER FUNCS ---
     /**
-     * Checks the arguments of the constructor. Each wrong one is written to the map
-     * log before the exception is thrown.
+     * Checks the two corners. Each wrong one is written to the map log before the
+     * exception is thrown.
      */
-    private static void validateConstructorArguments(GridPosition firstInnerCorner,
-            GridPosition secondInnerCorner) {
-        if (firstInnerCorner == null) {
-            throw MapProblemLog.logRejectedArgument(FloorArea.class, "No first inner corner was assigned to the floor area");
+    private static void validateCornerArguments(GridPosition firstCorner, GridPosition secondCorner) {
+        if (firstCorner == null) {
+            throw MapProblemLog.logRejectedArgument(FloorArea.class, "No first corner was assigned to the floor area");
         }
-        if (secondInnerCorner == null) {
-            throw MapProblemLog.logRejectedArgument(FloorArea.class,
-                    "No second inner corner was assigned to the floor area");
+        if (secondCorner == null) {
+            throw MapProblemLog.logRejectedArgument(FloorArea.class, "No second corner was assigned to the floor area");
         }
+    }
+
+    /**
+     * Returns the corner with the lowest x and the lowest y of the two given ones.
+     */
+    private static GridPosition findLowestCorner(GridPosition firstCorner, GridPosition secondCorner) {
+        int lowestX = Math.min(firstCorner.x(), secondCorner.x());
+        int lowestY = Math.min(firstCorner.y(), secondCorner.y());
+
+        return new GridPosition(lowestX, lowestY);
+    }
+
+    /**
+     * Returns the corner with the highest x and the highest y of the two given ones.
+     */
+    private static GridPosition findHighestCorner(GridPosition firstCorner, GridPosition secondCorner) {
+        int highestX = Math.max(firstCorner.x(), secondCorner.x());
+        int highestY = Math.max(firstCorner.y(), secondCorner.y());
+
+        return new GridPosition(highestX, highestY);
     }
 
     /**

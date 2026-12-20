@@ -11,8 +11,8 @@ import map.Wall;
 /**
  * A straight line of wall cells: one side of a room or one side of a hallway. It
  * is mostly data. Where it is and how long it is cannot change, but its state
- * and its door origin are set later by whoever builds the map. It is not the
- * Wall cell, which is one single cell.
+ * and its door origin are set later by the StructureFactory. It is not the Wall
+ * cell, which is one single cell.
  */
 public class WallLine {
     // --- GLOBAL VARS ---
@@ -50,11 +50,11 @@ public class WallLine {
      * wall changes nothing. The grid is indexed [x][y]. Every cell must be inside
      * the grid, which the space checker has already made sure of.
      */
-    public void draw(Cell[][] cellGrid) {
+    public void draw(Cell[][] mapGrid) {
         GridPosition currentPosition = this.tail;
 
         for (int cellNumber = 0; cellNumber < this.length; cellNumber++) {
-            cellGrid[currentPosition.x()][currentPosition.y()] = new Wall();
+            mapGrid[currentPosition.x()][currentPosition.y()] = new Wall();
             currentPosition = currentPosition.movedBy(this.direction, 1);
         }
     }
@@ -65,15 +65,16 @@ public class WallLine {
      * wall has no doors. The drawer calls it after every wall is drawn, because a
      * wall drawn later would replace a door.
      */
-    public void drawDoors(Cell[][] cellGrid) {
-        if (this.doorOrigin == null) { // Guard clause for a wall with no doors
+    public void drawDoors(Cell[][] mapGrid) {
+        boolean hasNoDoors = this.doorOrigin == null;
+        if (hasNoDoors) {
             return;
         }
 
         GridPosition currentPosition = this.doorOrigin;
 
         for (int doorNumber = 0; doorNumber < DOOR_WIDTH; doorNumber++) {
-            cellGrid[currentPosition.x()][currentPosition.y()] = new Door();
+            mapGrid[currentPosition.x()][currentPosition.y()] = new Door();
             currentPosition = currentPosition.movedBy(this.direction, 1);
         }
     }

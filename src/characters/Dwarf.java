@@ -3,49 +3,46 @@ package characters;
 import characters.attacks.AreaAttack;
 import weapons.Axe;
 
-// == Clase Enano ========================================================
-// Ataque: Cuerpo a cuerpo.
-// Objetivo: En área.
+// == Clase Dwarf ======================================================
+// Ataque: cuerpo a cuerpo, en área.
 // Habilidad especial: Berserker. Gana +3 de daño por cada 25% de vida perdida.
 public class Dwarf extends MeleeCharacter {
 
-    // == Constantes =====================================================
+    // == Constantes ===================================================
     private static final int MAX_HEALTH = 130;
     private static final int DEFENSE = 11;
     private static final int SPEED = 8;
     private static final int BERSERKER_BONUS_PER_STAGE = 3;
-    // Con 4 tramos de 25%, perder el 4º significa estar muerto: vivo, como máximo ha perdido 3
-    private static final int MAX_STAGES = 3;
+    private static final int STAGES = 4;
+    // Vivo, como máximo puede haber perdido 3 de los 4 tramos.
+    private static final int MAX_STAGES_LOST = STAGES - 1;
 
-    // == Constructor ====================================================
+    // == Atributos ====================================================
+    // Bonus del último ataque.
+    private int lastBonus;
+
+    // == Constructor ==================================================
     public Dwarf(String name) {
         super(name, MAX_HEALTH, DEFENSE, SPEED, new Axe(), new AreaAttack());
     }
 
-    // == Berserker ======================================================
-    // Habilidad especial del enano: +3 de daño por cada 25% de vida perdida.
-    // Se calcula con enteros para evitar errores de redondeo de los double.
+    // == Berserker ====================================================
     @Override
-    public int getSpecialEffectBonus() {
+    public int calculateAttackBonus() {
         int healthLost = getMaxHealth() - getCurrentHealth();
-        int stagesLost = Math.min(MAX_STAGES, healthLost * 4 / getMaxHealth());
-        return stagesLost * BERSERKER_BONUS_PER_STAGE;
+        int stagesLost = Math.min(MAX_STAGES_LOST, healthLost * STAGES / getMaxHealth());
+        lastBonus = stagesLost * BERSERKER_BONUS_PER_STAGE;
+        return lastBonus;
     }
 
     @Override
     public String applySpecialEffect(Character target) {
-        int bonus = getSpecialEffectBonus();
-        return bonus > 0 ? "[BERSERKER!] dmg: +" + bonus : "";
+        return lastBonus > 0 ? "[BERSERKER!] dmg: +" + lastBonus : "";
     }
 
-    // == Habilidad especial =============================================
+    // == Descripción de la habilidad ==================================
     @Override
     public String getSpecialAbilityDescription() {
-        return "Berserker: gains +" + BERSERKER_BONUS_PER_STAGE + " ATK for every 25% health lost (max +"
-                + (BERSERKER_BONUS_PER_STAGE * MAX_STAGES) + ")";
+        return "Berserker: gains +" + BERSERKER_BONUS_PER_STAGE + " ATK for every 25% health lost (max +" + (BERSERKER_BONUS_PER_STAGE * MAX_STAGES_LOST) + ").";
     }
-
-    // == Tipo de personaje ==============================================
-    @Override
-    public String getCharacterType() {return "Dwarf";}
 }

@@ -15,7 +15,7 @@ import screen.IDangerZoneChecker;
  */
 public class EncounterRunner implements IEncounterHandler, IDangerZoneChecker {
     // --- GLOBAL VARS ---
-    private final Cell[][] cellGrid;
+    private final Cell[][] mapGrid;
     private final EncounterDetector encounterDetector;
     private final FightSession fightSession;
 
@@ -24,8 +24,8 @@ public class EncounterRunner implements IEncounterHandler, IDangerZoneChecker {
      * Creates a runner that works on the given map, with the given detector and
      * fight session.
      */
-    public EncounterRunner(Cell[][] cellGrid, EncounterDetector encounterDetector, FightSession fightSession) {
-        this.cellGrid = cellGrid;
+    public EncounterRunner(Cell[][] mapGrid, EncounterDetector encounterDetector, FightSession fightSession) {
+        this.mapGrid = mapGrid;
         this.encounterDetector = encounterDetector;
         this.fightSession = fightSession;
     }
@@ -67,7 +67,7 @@ public class EncounterRunner implements IEncounterHandler, IDangerZoneChecker {
     private void removeDefeatedGroup(EnemyGroup enemyGroup) {
         GridPosition groupPosition = enemyGroup.getPosition();
 
-        this.cellGrid[groupPosition.x()][groupPosition.y()].clearEntity();
+        this.mapGrid[groupPosition.x()][groupPosition.y()].clearEntity();
         this.encounterDetector.removeGroup(enemyGroup);
     }
 }

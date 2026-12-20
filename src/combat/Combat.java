@@ -2,6 +2,14 @@ package combat;
 
 // --- LIBS ---
 import characters.Character;
+import combat.abilities.AbilityUser;
+import combat.sides.Side;
+import combat.sides.SideRoster;
+import combat.turns.ITurnChooser;
+import combat.turns.TurnChoice;
+import combat.turns.TurnOutcome;
+import combat.turns.TurnQueue;
+import combat.turns.TurnResult;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
@@ -75,9 +83,10 @@ public class Combat {
      * ability that the chooser of its side picks against the living opponents.
      */
     private TurnResult playTurnOf(Character actor) {
-        boolean canAct = actor.canAct(); // a stunned combatant answers false once, and is then able to act again
+        boolean canAct = actor.canAct();
 
         if (!canAct) {
+            actor.loseTurn(); // losing the turn is what ends the stun, so the next turn it acts again
             return new TurnResult(actor, TurnOutcome.LOST_TURN, actor.getName() + " is stunned and loses the turn");
         }
 

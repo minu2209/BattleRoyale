@@ -2,29 +2,18 @@ package enemy;
 
 // --- LIBS ---
 import characters.Character;
-import characters.Dwarf;
-import characters.Elf;
-import characters.Human;
-import characters.Wizard;
+import characters.CharacterType;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.concurrent.ThreadLocalRandom;
-import java.util.function.Function;
 import map.GridPosition;
 
 /**
  * Creates enemy groups. Every member is one of the classes of the characters,
- * chosen at random, as the design doc says: the enemies use the same classes as
- * the players. It has no instances: every function is static.
+ * chosen at random with the CharacterType of the characters package, as the design
+ * doc says: the enemies use the same classes as the players. It has no instances:
+ * every function is static.
  */
 public final class EnemyGroupFactory {
-    // --- GLOBAL VARS ---
-    private static final List<EnemyKind> ENEMY_KINDS = List.of(
-            new EnemyKind("Human", Human::new),
-            new EnemyKind("Elf", Elf::new),
-            new EnemyKind("Dwarf", Dwarf::new),
-            new EnemyKind("Wizard", Wizard::new));
-
     // --- CONSTRUCTORS ---
     /**
      * Blocks creating objects, because the class only holds static functions.
@@ -44,16 +33,19 @@ public final class EnemyGroupFactory {
     public static EnemyGroup createGroupAt(GridPosition position, int memberCount) {
         List<Character> members = new ArrayList<>();
         for (int memberNumber = 1; memberNumber <= memberCount; memberNumber++) {
-            EnemyKind randomKind = ENEMY_KINDS.get(ThreadLocalRandom.current().nextInt(ENEMY_KINDS.size()));
-            members.add(randomKind.creator().apply(randomKind.label() + " " + memberNumber));
+            CharacterType randomType = CharacterType.random();
+            members.add(randomType.create(findLabelOf(randomType) + " " + memberNumber));
         }
         return new EnemyGroup(position, members);
     }
 
-    // --- NESTED CLASSES ---
+    // --- HELPER FUNCS ---
     /**
-     * One class an enemy can be: the word that starts its name and how to create it.
+     * Returns the type written the way a name starts: "Elf", not "ELF".
      */
-    private record EnemyKind(String label, Function<String, Character> creator) {
+    private static String findLabelOf(CharacterType characterType) {
+        String upperCaseName = characterType.name();
+
+        return upperCaseName.charAt(0) + upperCaseName.substring(1).toLowerCase();
     }
 }

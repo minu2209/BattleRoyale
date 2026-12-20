@@ -1,5 +1,8 @@
 package helpers.ansi;
 
+// --- LIBS ---
+import helpers.ansi.color.ForegroundColor;
+
 /**
  * A glyph (the text drawn in one place of the map) with its text styles and
  * foreground colour. It builds only the escape sequence that turns them on.

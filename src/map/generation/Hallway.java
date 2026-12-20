@@ -48,9 +48,9 @@ public class Hallway {
     public List<WallLine> getWallLines() {
         List<WallLine> wallLines = new ArrayList<>();
 
-        for (HallwaySegment segment : this.segments) {
-            wallLines.add(segment.firstWallLine());
-            wallLines.add(segment.secondWallLine());
+        for (HallwaySegment currentSegment : this.segments) {
+            wallLines.add(currentSegment.firstWallLine());
+            wallLines.add(currentSegment.secondWallLine());
         }
         return wallLines;
     }
@@ -61,8 +61,8 @@ public class Hallway {
     public List<FloorArea> getFloorAreas() {
         List<FloorArea> floorAreas = new ArrayList<>();
 
-        for (HallwaySegment segment : this.segments) {
-            floorAreas.add(segment.floorArea());
+        for (HallwaySegment currentSegment : this.segments) {
+            floorAreas.add(currentSegment.floorArea());
         }
         return floorAreas;
     }

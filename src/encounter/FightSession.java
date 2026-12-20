@@ -2,13 +2,13 @@ package encounter;
 
 // --- LIBS ---
 import characters.Character;
-import combat.AbilityCatalog;
+import combat.abilities.AbilityCatalog;
 import combat.Combat;
 import combat.FightAbandonedException;
-import combat.RandomTurnChooser;
-import combat.Side;
-import combat.StartingSidePicker;
-import combat.TurnResult;
+import combat.sides.Side;
+import combat.sides.StartingSidePicker;
+import combat.turns.RandomTurnChooser;
+import combat.turns.TurnResult;
 import enemy.EnemyGroup;
 import input.KeyReader;
 import input.PlayerKey;

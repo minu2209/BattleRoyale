@@ -3,8 +3,8 @@ package screen;
 // --- LIBS ---
 import characters.Character;
 import combat.Combat;
-import combat.Side;
-import combat.TurnResult;
+import combat.sides.Side;
+import combat.turns.TurnResult;
 import java.util.List;
 
 /**

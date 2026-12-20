@@ -3,7 +3,7 @@ package screen;
 // --- LIBS ---
 import helpers.ansi.ANSI_Control;
 import helpers.ansi.ANSI_Screen;
-import helpers.ansi.BackgroundColor;
+import helpers.ansi.color.BackgroundColor;
 import helpers.ansi.GlyphFormat;
 import map.Cell;
 import map.GridPosition;
@@ -20,7 +20,7 @@ import map.GridPosition;
 public class FrameDrawer {
     // --- GLOBAL VARS ---
     private static final String EMPTY_CELL_GLYPH = " ";
-    private final Cell[][] cellGrid;
+    private final Cell[][] mapGrid;
     private final MapViewport viewport;
     private final boolean useAnsiCodes;
     private final IDangerZoneChecker dangerZoneChecker;
@@ -31,11 +31,11 @@ public class FrameDrawer {
      * With colours, the walkable cells that the checker says are in a danger zone
      * are painted with the danger background.
      */
-    public FrameDrawer(Cell[][] cellGrid, boolean useAnsiCodes, IDangerZoneChecker dangerZoneChecker) {
-        this.cellGrid = cellGrid;
+    public FrameDrawer(Cell[][] mapGrid, boolean useAnsiCodes, IDangerZoneChecker dangerZoneChecker) {
+        this.mapGrid = mapGrid;
         this.useAnsiCodes = useAnsiCodes;
         this.dangerZoneChecker = dangerZoneChecker;
-        this.viewport = new MapViewport(cellGrid.length, cellGrid[0].length);
+        this.viewport = new MapViewport(mapGrid.length, mapGrid[0].length);
     }
 
     // --- FUNCS ---
@@ -53,7 +53,7 @@ public class FrameDrawer {
         for (int rowIndex = highestRow; rowIndex >= lowestRow; rowIndex--) {
             for (int columnIndex = leftmostColumn; columnIndex < rightEdge; columnIndex++) {
                 GridPosition cellPosition = new GridPosition(columnIndex, rowIndex);
-                frame.append(buildCellText(this.cellGrid[columnIndex][rowIndex], cellPosition));
+                frame.append(buildCellText(this.mapGrid[columnIndex][rowIndex], cellPosition));
             }
             frame.append(findLineEnd());
         }
@@ -93,7 +93,7 @@ public class FrameDrawer {
      */
     private String findBackgroundSequence(Cell cell, GridPosition position) {
         if (isInDangerZone(cell, position)) {
-            return ScreenSettings.DANGER_ZONE_BACKGROUND.getEscapeSequence();
+            return ColorPalette.DANGER_ZONE_BACKGROUND.getEscapeSequence();
         }
         BackgroundColor backgroundColor = cell.getBackgroundColor();
 

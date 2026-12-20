@@ -5,10 +5,12 @@ import java.util.EnumMap;
 import helpers.enums.Axis;
 
 /**
- * The numbers of one try at fitting a room at the end of a hallway, which change
- * while the planner retries: how long the hallway is, the lengths of the room, and
- * where along the entry wall the doors are. The planner reads them and asks this
- * class to change them.
+ * The numbers of one try at fitting a room at the end of a hallway. The
+ * HallwayRoomPlanner changes three of them from one try to the next, always
+ * through this class: how long the hallway is (shorter), the lengths of the room
+ * (the ones the space checker passed), and where along the entry wall the doors
+ * are (the room slides). The planner only reads them and asks this class to
+ * change them.
  */
 class HallwayRoomAttempt {
     // --- GLOBAL VARS ---

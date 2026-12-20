@@ -27,7 +27,7 @@ public final class MapGenerationSettings {
 
     // --- CONSTRUCTORS ---
     /**
-     * Blocks creating objects, because the class only holds static functions.
+     * Blocks creating objects, because the class only holds constants.
      */
     private MapGenerationSettings() {
     }

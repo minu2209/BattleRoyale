@@ -1,6 +1,7 @@
 package map.generation;
 
 // --- LIBS ---
+import helpers.enums.Axis;
 import map.Cell;
 import map.GridPosition;
 import map.MapProblemLog;
@@ -25,14 +26,15 @@ public class StructureFactory {
      *
      * @throws IllegalArgumentException if the grid is null
      */
-    public StructureFactory(Cell[][] cellGrid) {
-        if (cellGrid == null) {
+    public StructureFactory(Cell[][] mapGrid) {
+        if (mapGrid == null) {
             throw MapProblemLog.logRejectedArgument(StructureFactory.class, "No grid was assigned to the factory");
         }
-        FreeSpaceChecker freeSpaceChecker = new FreeSpaceChecker(cellGrid);
+        FreeSpaceChecker freeSpaceChecker = new FreeSpaceChecker(mapGrid);
+        RoomLengthPicker roomLengthPicker = new RoomLengthPicker();
 
-        this.firstRoomPlacer = new FirstRoomPlacer(freeSpaceChecker);
-        this.hallwayRoomPlanner = new HallwayRoomPlanner(freeSpaceChecker);
+        this.firstRoomPlacer = new FirstRoomPlacer(freeSpaceChecker, roomLengthPicker);
+        this.hallwayRoomPlanner = new HallwayRoomPlanner(freeSpaceChecker, roomLengthPicker);
     }
 
     // --- FUNCS ---
@@ -58,20 +60,17 @@ public class StructureFactory {
 
         GridPosition firstExitDoorCell = pickFirstExitDoorCell(exitWall);
         HallwayStart start = HallwayStart.fromExitDoors(exitWall, firstExitDoorCell);
-        int firstHallwayLength = this.hallwayLengthGenerator.pickRandomEvenLength();
-        HallwayRoomPlan plan = this.hallwayRoomPlanner.plan(start, firstHallwayLength);
+        HallwayRoomPlan plan = planHallwayAndRoomFrom(start);
 
         if (plan == null) {
             exitWall.setState(WallState.FAILED);
             return null;
         }
-        Hallway hallway = HallwayBuilder.buildStraightHallway(start, plan.hallwayLength());
-        Room room = new Room(plan.roomOrigin(), plan.roomFirstDirection(), plan.roomLengths(),
-                plan.roomFirstDirection().getAxis());
+        HallwayAndRoom hallwayAndRoom = buildHallwayAndRoom(start, plan);
 
         giveDoorsTo(exitWall, firstExitDoorCell);
-        giveDoorsTo(room.getEntryWallLine(), plan.firstEntryDoorCell());
-        return new HallwayAndRoom(hallway, room);
+        giveDoorsTo(hallwayAndRoom.room().getEntryWallLine(), plan.firstEntryDoorCell());
+        return hallwayAndRoom;
     }
 
     // --- HELPER FUNCS ---
@@ -84,7 +83,31 @@ public class StructureFactory {
         int doorIndex = RandomInRange.pickBetweenInclusive(MapGenerationSettings.EXIT_DOOR_FIRST_INDEX_MINIMUM,
                 highestIndex);
 
-        return exitWall.getTail().movedBy(exitWall.getDirection(), doorIndex);
+        GridPosition firstExitDoorCell = exitWall.getTail().movedBy(exitWall.getDirection(), doorIndex);
+
+        return firstExitDoorCell;
+    }
+
+    /**
+     * Asks the planner for a hallway and a room that fit from the start, beginning
+     * with a random hallway length. Returns null when nothing fits.
+     */
+    private HallwayRoomPlan planHallwayAndRoomFrom(HallwayStart start) {
+        int firstHallwayLength = this.hallwayLengthGenerator.pickRandomEvenLength();
+
+        return this.hallwayRoomPlanner.plan(start, firstHallwayLength);
+    }
+
+    /**
+     * Builds the hallway and the room of a plan that already fits. Nothing is
+     * drawn and no door is placed yet.
+     */
+    private HallwayAndRoom buildHallwayAndRoom(HallwayStart start, HallwayRoomPlan plan) {
+        Hallway hallway = HallwayBuilder.buildStraightHallway(start, plan.hallwayLength());
+        Axis entryAxis = plan.roomFirstDirection().getAxis();
+        Room room = new Room(plan.roomOrigin(), plan.roomFirstDirection(), plan.roomLengths(), entryAxis);
+
+        return new HallwayAndRoom(hallway, room);
     }
 
     /**

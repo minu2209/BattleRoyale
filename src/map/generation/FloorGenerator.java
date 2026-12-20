@@ -3,6 +3,7 @@ package map.generation;
 // --- LIBS ---
 import java.util.Optional;
 import map.Cell;
+import map.MapProblemLog;
 
 /**
  * Generates a whole floor in one call. It has no instances: every function is
@@ -26,15 +27,30 @@ public final class FloorGenerator {
      * @throws IllegalArgumentException if the floor index is negative
      */
     public static Optional<GeneratedFloor> generateFloor(int floorIndex) {
-        Cell[][] cellGrid = new Cell[MapGenerationSettings.GRID_SIZE][MapGenerationSettings.GRID_SIZE];
-        MapGenerator mapGenerator = new MapGenerator(cellGrid, floorIndex);
+        Cell[][] mapGrid = new Cell[MapGenerationSettings.GRID_SIZE][MapGenerationSettings.GRID_SIZE];
+        MapGenerator mapGenerator = new MapGenerator(mapGrid, floorIndex);
 
-        if (!mapGenerator.placeFirstRoom()) {
+        boolean wasFirstRoomPlaced = mapGenerator.placeFirstRoom();
+        if (!wasFirstRoomPlaced) {
+            MapProblemLog.logPlacementFailure(FloorGenerator.class, "The first room fitted nowhere in the grid");
             return Optional.empty();
         }
-        while (mapGenerator.addNextRoom()) {
-            // Each call adds one hallway and room, until no more fit or the limit is reached.
-        }
-        return Optional.of(new GeneratedFloor(cellGrid, mapGenerator.getRooms()));
+        addRoomsUntilNoneFits(mapGenerator);
+
+        GeneratedFloor generatedFloor = new GeneratedFloor(mapGrid, mapGenerator.getRooms());
+        return Optional.of(generatedFloor);
+    }
+
+    // --- HELPER FUNCS ---
+    /**
+     * Adds one hallway and room after another, until the maximum for the floor is
+     * reached or no room has a wall left to build a hallway from.
+     */
+    private static void addRoomsUntilNoneFits(MapGenerator mapGenerator) {
+        boolean wasRoomAdded;
+
+        do {
+            wasRoomAdded = mapGenerator.addNextRoom();
+        } while (wasRoomAdded);
     }
 }

@@ -43,8 +43,9 @@ final class HallwayBuilder {
     private static FloorArea createFloorArea(HallwayStart start, int hallwayLength) {
         Direction towardSecondWall = start.towardSecondWall();
         GridPosition nearFirstWall = start.firstWallOrigin().movedBy(towardSecondWall, 1);
-        GridPosition nearSecondWall = start.firstWallOrigin().movedBy(towardSecondWall, FLOOR_ROWS_BETWEEN_THE_WALLS)
-                .movedBy(start.heading(), hallwayLength - 1);
+        GridPosition beforeSecondWall = start.firstWallOrigin().movedBy(towardSecondWall,
+                FLOOR_ROWS_BETWEEN_THE_WALLS);
+        GridPosition nearSecondWall = beforeSecondWall.movedBy(start.heading(), hallwayLength - 1);
 
         return new FloorArea(nearFirstWall, nearSecondWall);
     }

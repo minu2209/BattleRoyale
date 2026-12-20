@@ -22,11 +22,11 @@ public final class PlayerSpawner {
      * middle is always floor, because the floor area of a room is a full
      * rectangle.
      */
-    public static Player spawnInMiddleOfRoom(Cell[][] cellGrid, Room room) {
+    public static Avatar spawnInMiddleOfRoom(Cell[][] mapGrid, Room room) {
         GridPosition middlePosition = room.getFloorArea().findMiddlePosition();
-        Player player = new Player(middlePosition);
+        Avatar player = new Avatar(middlePosition);
 
-        cellGrid[middlePosition.x()][middlePosition.y()].setEntity(player);
+        mapGrid[middlePosition.x()][middlePosition.y()].setEntity(player);
         return player;
     }
 }

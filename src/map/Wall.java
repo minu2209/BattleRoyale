@@ -2,6 +2,7 @@ package map;
 
 // --- LIBS ---
 import helpers.ansi.GlyphFormat;
+import screen.ColorPalette;
 
 /**
  * One cell of a wall. It is not the WallLine, which is a whole side of a room
@@ -9,16 +10,15 @@ import helpers.ansi.GlyphFormat;
  */
 public class Wall extends Cell {
     // --- GLOBAL VARS ---
-    // TODO: pick the glyph, its colour and the background colour constants for the wall, they are yours to choose.
-    private static final String WALL_GLYPH = "#"; // placeholder
-    private final GlyphFormat format = new GlyphFormat(WALL_GLYPH);
+    private static final String WALL_GLYPH = "#";
+    private final GlyphFormat format = new GlyphFormat(WALL_GLYPH, ColorPalette.WALL_FOREGROUND);
 
     // --- CONSTRUCTORS ---
     /**
      * Creates a wall cell with the default wall look.
      */
     public Wall() {
-        super(false);
+        super(ColorPalette.WALL_BACKGROUND, false);
     }
 
     // --- FUNCS ---

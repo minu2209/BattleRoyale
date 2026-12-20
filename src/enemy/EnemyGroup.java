@@ -7,6 +7,7 @@ import helpers.ansi.GlyphFormat;
 import helpers.interfaces.IGetFormat;
 import java.util.List;
 import map.GridPosition;
+import screen.ColorPalette;
 
 /**
  * One group of enemies that stands on one cell of the map. The map draws it like
@@ -16,9 +17,8 @@ import map.GridPosition;
  */
 public class EnemyGroup implements IGetFormat {
     // --- GLOBAL VARS ---
-    // TODO: pick the glyph and its colour for an enemy group, they are yours to choose.
-    private static final String ENEMY_GROUP_GLYPH = "E"; // placeholder
-    private final GlyphFormat format = new GlyphFormat(ENEMY_GROUP_GLYPH);
+    private static final String ENEMY_GROUP_GLYPH = "E";
+    private final GlyphFormat format = new GlyphFormat(ENEMY_GROUP_GLYPH, ColorPalette.ENEMY_GROUP_FOREGROUND);
     private final GridPosition position;
     private final List<Character> members;
 

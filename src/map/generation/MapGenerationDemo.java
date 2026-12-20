@@ -38,8 +38,8 @@ public class MapGenerationDemo {
         int pauseInMilliseconds = readNumberArgument(arguments, 1, DEFAULT_PAUSE_IN_MILLISECONDS);
         boolean isPlainMode = isArgumentEqualTo(arguments, 2, PLAIN_MODE_WORD);
 
-        Cell[][] cellGrid = new Cell[MapGenerationSettings.GRID_SIZE][MapGenerationSettings.GRID_SIZE];
-        MapGenerator mapGenerator = new MapGenerator(cellGrid, floorIndex);
+        Cell[][] mapGrid = new Cell[MapGenerationSettings.GRID_SIZE][MapGenerationSettings.GRID_SIZE];
+        MapGenerator mapGenerator = new MapGenerator(mapGrid, floorIndex);
 
         if (!isPlainMode) {
             System.out.print(ANSI_Screen.CLEAR_SCREEN);
@@ -48,9 +48,9 @@ public class MapGenerationDemo {
             System.out.println("The first room fitted nowhere.");
             return;
         }
-        showStep(cellGrid, mapGenerator, isPlainMode, pauseInMilliseconds);
+        showStep(mapGrid, mapGenerator, isPlainMode, pauseInMilliseconds);
         while (mapGenerator.addNextRoom()) {
-            showStep(cellGrid, mapGenerator, isPlainMode, pauseInMilliseconds);
+            showStep(mapGrid, mapGenerator, isPlainMode, pauseInMilliseconds);
         }
         System.out.println("Done: " + mapGenerator.getRooms().size() + " rooms on floor " + floorIndex + ".");
     }
@@ -59,9 +59,9 @@ public class MapGenerationDemo {
     /**
      * Prints the grid with the number of rooms, then waits.
      */
-    private static void showStep(Cell[][] cellGrid, MapGenerator mapGenerator, boolean isPlainMode,
+    private static void showStep(Cell[][] mapGrid, MapGenerator mapGenerator, boolean isPlainMode,
             int pauseInMilliseconds) {
-        String frame = buildFrame(cellGrid) + "Rooms: " + mapGenerator.getRooms().size() + "\n";
+        String frame = buildFrame(mapGrid) + "Rooms: " + mapGenerator.getRooms().size() + "\n";
 
         if (isPlainMode) {
             System.out.println(frame);
@@ -74,12 +74,12 @@ public class MapGenerationDemo {
     /**
      * Builds the text of the grid, the highest y first because y points up.
      */
-    private static String buildFrame(Cell[][] cellGrid) {
+    private static String buildFrame(Cell[][] mapGrid) {
         StringBuilder frame = new StringBuilder();
 
-        for (int rowIndex = cellGrid[0].length - 1; rowIndex >= 0; rowIndex--) {
-            for (int columnIndex = 0; columnIndex < cellGrid.length; columnIndex++) {
-                frame.append(findGlyphOf(cellGrid[columnIndex][rowIndex])).append(CELL_SEPARATOR);
+        for (int rowIndex = mapGrid[0].length - 1; rowIndex >= 0; rowIndex--) {
+            for (int columnIndex = 0; columnIndex < mapGrid.length; columnIndex++) {
+                frame.append(findGlyphOf(mapGrid[columnIndex][rowIndex])).append(CELL_SEPARATOR);
             }
             frame.append("\n");
         }

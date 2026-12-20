@@ -4,5 +4,13 @@
 .factorypath
 bin/
 out/
+out_test/
 *.class
 logs/
+# IntelliJ IDEA
+.idea/
+*.iml
+# Salida de partidas y documentación
+History.txt
+memoria/
+*.pdf

@@ -28,8 +28,8 @@ public class MapGenerator {
      * @throws IllegalArgumentException if the grid is null or the floor index is
      *                                  negative
      */
-    public MapGenerator(Cell[][] cellGrid, int floorIndex) {
-        if (cellGrid == null) {
+    public MapGenerator(Cell[][] mapGrid, int floorIndex) {
+        if (mapGrid == null) {
             throw MapProblemLog.logRejectedArgument(MapGenerator.class, "No grid was assigned to the map generator");
         }
         if (floorIndex < 0) {
@@ -37,10 +37,11 @@ public class MapGenerator {
                     "The floor index cannot be negative, but it was " + floorIndex);
         }
 
-        this.structureFactory = new StructureFactory(cellGrid);
-        this.structureDrawer = new StructureDrawer(cellGrid);
-        this.maximumRoomCount = MapGenerationSettings.ROOM_COUNT_AT_FIRST_FLOOR
-                + MapGenerationSettings.ROOMS_ADDED_PER_FLOOR * floorIndex;
+        this.structureFactory = new StructureFactory(mapGrid);
+        this.structureDrawer = new StructureDrawer(mapGrid);
+
+        int roomsAddedByTheFloorIndex = MapGenerationSettings.ROOMS_ADDED_PER_FLOOR * floorIndex;
+        this.maximumRoomCount = MapGenerationSettings.ROOM_COUNT_AT_FIRST_FLOOR + roomsAddedByTheFloorIndex;
     }
 
     // --- FUNCS ---
@@ -61,15 +62,15 @@ public class MapGenerator {
 
     /**
      * Adds one hallway and one room. Returns false when the maximum is reached or
-     * no room has a free wall left that a hallway fits from.
+     * no room has a free wall left from which a hallway can generate.
      */
     public boolean addNextRoom() {
         if (this.rooms.size() >= this.maximumRoomCount) {
             return false;
         }
 
-        for (Room room : this.rooms) {
-            Room addedRoom = tryToAddRoomFrom(room);
+        for (Room existingRoom : this.rooms) {
+            Room addedRoom = tryToAddRoomFrom(existingRoom);
             if (addedRoom != null) {
                 this.rooms.add(addedRoom);
                 return true;
@@ -80,15 +81,16 @@ public class MapGenerator {
 
     // --- HELPER FUNCS ---
     /**
-     * Tries the free walls of a room in random order until a hallway and a room fit.
-     * Returns the new room, drawn, or null when no free wall worked.
+     * Tries the free walls of an existing room in random order until a hallway and
+     * a room fit. Returns the new room, drawn, or null when no free wall worked.
      */
-    private Room tryToAddRoomFrom(Room room) {
-        List<WallLine> freeWallLines = new ArrayList<>(room.findWallLinesWithState(WallState.NONE));
+    private Room tryToAddRoomFrom(Room existingRoom) {
+        List<WallLine> freeWallLines = new ArrayList<>(existingRoom.findWallLinesWithState(WallState.NONE));
 
         while (!freeWallLines.isEmpty()) {
-            int wallIndex = RandomInRange.pickBetweenInclusive(0, freeWallLines.size() - 1);
-            WallLine exitWall = freeWallLines.remove(wallIndex);
+            int lastFreeWallIndex = freeWallLines.size() - 1;
+            int exitWallIndex = RandomInRange.pickBetweenInclusive(0, lastFreeWallIndex);
+            WallLine exitWall = freeWallLines.remove(exitWallIndex); // removed so a failed wall is not picked again
             HallwayAndRoom hallwayAndRoom = this.structureFactory.createHallwayAndRoom(exitWall);
 
             if (hallwayAndRoom != null) {

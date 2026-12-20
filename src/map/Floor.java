@@ -2,6 +2,7 @@ package map;
 
 // --- LIBS ---
 import helpers.ansi.GlyphFormat;
+import screen.ColorPalette;
 
 /**
  * A floor cell: the inside of a room or a hallway. It has no glyph of its own,
@@ -10,7 +11,6 @@ import helpers.ansi.GlyphFormat;
  */
 public class Floor extends Cell {
     // --- GLOBAL VARS ---
-    // TODO: pick the background colour constant for the floor, it is yours to choose.
     private static final String FLOOR_GLYPH = " "; // a blank: the floor is only a background
     private final GlyphFormat format = new GlyphFormat(FLOOR_GLYPH);
 
@@ -19,7 +19,7 @@ public class Floor extends Cell {
      * Creates a walkable floor cell with the default floor look.
      */
     public Floor() {
-        super(true);
+        super(ColorPalette.FLOOR_BACKGROUND, true);
     }
 
     // --- FUNCS ---

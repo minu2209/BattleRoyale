@@ -2,14 +2,14 @@ package encounter;
 
 // --- LIBS ---
 import characters.Character;
-import combat.AbilityCatalog;
-import combat.CombatAbility;
-import combat.ITurnChooser;
-import combat.TurnChoice;
+import combat.abilities.AbilityCatalog;
+import combat.abilities.CombatAbility;
+import combat.turns.ITurnChooser;
+import combat.turns.TurnChoice;
+import java.util.function.Function;
 import java.util.List;
 import java.util.Optional;
 import java.util.OptionalInt;
-import java.util.function.Function;
 import screen.ChoiceScreenDrawer;
 
 /**
