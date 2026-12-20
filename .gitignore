@@ -5,3 +5,8 @@
 # Compilados
 out/
 *.class
+
+# Salida de partidas y documentación
+History.txt
+memoria/
+*.pdf
