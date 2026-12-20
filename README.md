@@ -104,7 +104,7 @@ lib/                jna-5.19.1.jar
 
 ## Colores y glifos
 
-Todos los colores del mapa están en `screen/ColorPalette.java`. Está pensada para un terminal oscuro, y sus colores se eligieron para que, en terminales de 16 o 256 colores, el suelo, la pared y la zona de peligro sigan siendo tres colores distintos. Los glifos son ASCII a propósito (véase el TODO de `screen/ScreenSettings.java`: si algún día se usan símbolos, hará falta una alternativa en ASCII para las fuentes que no los tengan).
+Todos los colores del juego (mapa y pantallas de combate) están en `screen/ColorPalette.java`. Está pensada para un terminal oscuro, y sus colores se eligieron para que, en terminales de 16 o 256 colores, el suelo, la pared y la zona de peligro sigan siendo tres colores distintos. Los glifos son ASCII a propósito (véase el TODO de `screen/ScreenSettings.java`: si algún día se usan símbolos, hará falta una alternativa en ASCII para las fuentes que no los tengan).
 
 ## Librerías y código de terceros
 
