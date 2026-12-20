@@ -17,6 +17,7 @@ import java.util.Optional;
 import screen.ChoiceScreenDrawer;
 import screen.FightScreenDrawer;
 import screen.TerminalScreen;
+import screen.TextPainter;
 
 /**
  * Plays one fight on the screen: it flips the coin and shows the fight screen.
@@ -44,8 +45,9 @@ public class FightSession {
         this.keyReader = keyReader;
         this.fightScreenDrawer = fightScreenDrawer;
         this.terminalScreen = terminalScreen;
+        TextPainter textPainter = new TextPainter(terminalScreen.usesAnsiCodes());
         this.playerTurnChooser = new PlayerTurnChooser(new MenuReader(keyReader, terminalScreen),
-                new ChoiceScreenDrawer(), AbilityCatalog::getAbilitiesOf);
+                new ChoiceScreenDrawer(textPainter), AbilityCatalog::getAbilitiesOf);
     }
 
     // --- FUNCS ---

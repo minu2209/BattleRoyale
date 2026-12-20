@@ -16,6 +16,7 @@ import screen.FightScreenDrawer;
 import screen.FrameDrawer;
 import screen.IDangerZoneChecker;
 import screen.TerminalScreen;
+import screen.TextPainter;
 
 /** Checks that the zone of the enemies is painted on the map, only where the party can walk, and only with colours. */
 class DangerZoneCheck {
@@ -99,7 +100,7 @@ class DangerZoneCheck {
         EncounterDetector detector = new EncounterDetector(List.of(enemyGroup));
         KeyReader keyReader = new KeyReader(new ByteArrayInputStream(new byte[0]));
         FightSession fightSession = new FightSession(List.of(CheckTools.fighter("Hero", 1)), keyReader,
-                new FightScreenDrawer(), new TerminalScreen(false));
+                new FightScreenDrawer(new TextPainter(false)), new TerminalScreen(false));
         EncounterRunner runner = new EncounterRunner(createFloorWithOneWall(), detector, fightSession);
         int radius = EnemySettings.ZONE_RADIUS_IN_CELLS;
 

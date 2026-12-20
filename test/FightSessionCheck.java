@@ -8,6 +8,7 @@ import java.util.List;
 import map.GridPosition;
 import screen.FightScreenDrawer;
 import screen.TerminalScreen;
+import screen.TextPainter;
 
 /** Checks the fight on the screen with a made-up keyboard: who wins, what it prints and what Q does. */
 class FightSessionCheck {
@@ -38,7 +39,9 @@ class FightSessionCheck {
     private static FightSession createSession(List<Character> party, String typedKeys) {
         KeyReader keyReader = new KeyReader(new ByteArrayInputStream(typedKeys.getBytes()));
 
-        return new FightSession(party, keyReader, new FightScreenDrawer(), new TerminalScreen(false));
+        FightScreenDrawer plainDrawer = new FightScreenDrawer(new TextPainter(false));
+
+        return new FightSession(party, keyReader, plainDrawer, new TerminalScreen(false));
     }
 
     /** A party that kills anything in one hit and can not be killed. */

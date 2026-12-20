@@ -22,6 +22,7 @@ import player.Avatar;
 import player.PlayerSpawner;
 import screen.FightScreenDrawer;
 import screen.TerminalScreen;
+import screen.TextPainter;
 
 /**
  * The dungeon game: generates one floor, puts the party's avatar in the first
@@ -83,7 +84,8 @@ public final class DungeonGame {
     private static EncounterRunner createEncounterRunner(Cell[][] mapGrid, List<Room> rooms, KeyReader keyReader,
             TerminalScreen terminalScreen) {
         List<EnemyGroup> enemyGroups = EnemyGroupPlacer.placeOneGroupInEachRoomExceptFirst(mapGrid, rooms);
-        FightSession fightSession = new FightSession(createParty(), keyReader, new FightScreenDrawer(), terminalScreen);
+        FightSession fightSession = new FightSession(createParty(), keyReader,
+                new FightScreenDrawer(new TextPainter(terminalScreen.usesAnsiCodes())), terminalScreen);
 
         return new EncounterRunner(mapGrid, new EncounterDetector(enemyGroups), fightSession);
     }

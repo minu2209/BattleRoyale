@@ -14,12 +14,21 @@ import java.util.List;
 public class ChoiceScreenDrawer {
     // --- GLOBAL VARS ---
     private static final String LINE_END = ScreenSettings.LINE_BREAK;
-    private static final String CURSOR_MARK = "> ";
-    private static final String NO_CURSOR_MARK = "  ";
     private static final String TARGET_KEYS = "W / S or arrows: pick another   E or Enter: attack this one   Q: quit";
     private static final String ABILITY_KEYS = "W / S or arrows: change   E or Enter: use it   "
             + "B: cancel, pick another enemy   Q: quit";
     private static final String ABILITY_KEYS_WITHOUT_CANCEL = "W / S or arrows: change   E or Enter: use it   Q: quit";
+    private final TextPainter textPainter;
+    private final AbilityListBuilder abilityListBuilder;
+
+    // --- CONSTRUCTORS ---
+    /**
+     * Creates a drawer whose pages are painted with the painter.
+     */
+    public ChoiceScreenDrawer(TextPainter textPainter) {
+        this.textPainter = textPainter;
+        this.abilityListBuilder = new AbilityListBuilder(textPainter);
+    }
 
     // --- FUNCS ---
     /**
@@ -38,16 +47,17 @@ public class ChoiceScreenDrawer {
     }
 
     /**
-     * Returns the page where the player selects the ability. It shows who will be
-     * hit by the ability under the cursor, and the list of abilities with the
-     * area ones marked.
+     * Returns the page where the player selects the ability. It shows the list of
+     * abilities, the passive ability of the class under them, and who will be
+     * hit by the ability under the cursor.
      */
     public String buildAbilityPage(Character actor, Character target, List<Character> opponents,
             List<CombatAbility> abilities, int cursor) {
         CombatAbility selectedAbility = abilities.get(cursor);
         StringBuilder page = new StringBuilder(buildHeader(actor));
         page.append("Choose what ").append(actor.getName()).append(" does:").append(LINE_END).append(LINE_END);
-        page.append(buildAbilityLines(abilities, cursor)).append(LINE_END);
+        page.append(this.abilityListBuilder.buildAbilityLines(abilities, cursor));
+        page.append(this.abilityListBuilder.buildPassiveLine(actor)).append(LINE_END);
         page.append(buildAffectedText(selectedAbility, target, opponents)).append(LINE_END).append(LINE_END);
         return page.append(findAbilityKeysText(abilities)).append(LINE_END).toString();
     }
@@ -57,7 +67,9 @@ public class ChoiceScreenDrawer {
      * Returns the title with the actor and its own health.
      */
     private String buildHeader(Character actor) {
-        return "=== YOUR TURN ===   " + MemberLineBuilder.buildMemberLine(actor) + LINE_END + LINE_END;
+        String actorLine = MemberLineBuilder.buildMemberLine(actor, this.textPainter);
+
+        return "=== YOUR TURN ===   " + actorLine + LINE_END + LINE_END;
     }
 
     /**
@@ -66,31 +78,21 @@ public class ChoiceScreenDrawer {
     private String buildOpponentLines(List<Character> opponents, int cursor) {
         StringBuilder lines = new StringBuilder();
         for (int index = 0; index < opponents.size(); index++) {
-            lines.append(findMark(index, cursor)).append(MemberLineBuilder.buildMemberLine(opponents.get(index)));
-            lines.append(LINE_END);
+            String opponentLine = MemberLineBuilder.buildMemberLine(opponents.get(index), this.textPainter);
+            lines.append(CursorMark.findMark(index, cursor)).append(opponentLine).append(LINE_END);
         }
         return lines.toString();
     }
 
     /**
-     * Returns one line for each ability: its name and what it does.
-     */
-    private String buildAbilityLines(List<CombatAbility> abilities, int cursor) {
-        StringBuilder lines = new StringBuilder();
-        for (int index = 0; index < abilities.size(); index++) {
-            CombatAbility ability = abilities.get(index);
-            lines.append(findMark(index, cursor)).append(String.format("%-12s %s", ability.name(),
-                    ability.description())).append(LINE_END);
-        }
-        return lines.toString();
-    }
-
-    /**
-     * Says how much health the selected opponent has left.
+     * Says how much health the selected opponent has left, with the numbers painted
+     * by how much is left.
      */
     private String buildHealthSentence(Character opponent) {
-        return opponent.getName() + " has " + opponent.getCurrentHealth() + " of " + opponent.getMaxHealth()
-                + " HP left.";
+        String healthText = opponent.getCurrentHealth() + " of " + opponent.getMaxHealth();
+        String paintedHealthText = this.textPainter.paint(healthText, HealthColorPicker.findColorOf(opponent));
+
+        return opponent.getName() + " has " + paintedHealthText + " HP left.";
     }
 
     /**
@@ -103,7 +105,8 @@ public class ChoiceScreenDrawer {
         }
         StringBuilder affectedText = new StringBuilder("Will hit every enemy:");
         for (Character opponent : opponents) {
-            affectedText.append(LINE_END).append("  ").append(MemberLineBuilder.buildMemberLine(opponent));
+            String opponentLine = MemberLineBuilder.buildMemberLine(opponent, this.textPainter);
+            affectedText.append(LINE_END).append(CursorMark.NO_MARK).append(opponentLine);
         }
         return affectedText.toString();
     }
@@ -117,15 +120,5 @@ public class ChoiceScreenDrawer {
             return ABILITY_KEYS;
         }
         return ABILITY_KEYS_WITHOUT_CANCEL;
-    }
-
-    /**
-     * Returns the cursor mark for the line of the index.
-     */
-    private String findMark(int index, int cursor) {
-        if (index == cursor) {
-            return CURSOR_MARK;
-        }
-        return NO_CURSOR_MARK;
     }
 }

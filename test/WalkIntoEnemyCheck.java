@@ -18,6 +18,7 @@ import player.Avatar;
 import player.PlayerSpawner;
 import screen.FightScreenDrawer;
 import screen.TerminalScreen;
+import screen.TextPainter;
 
 /**
  * The whole thing together: a real generated map with enemy groups, a player that
@@ -112,7 +113,7 @@ class WalkIntoEnemyCheck {
         InputStream keyboard = new ByteArrayInputStream(typedKeys.getBytes());
         KeyReader keyReader = new KeyReader(keyboard);
         TerminalScreen terminalScreen = new TerminalScreen(false);
-        FightSession fightSession = new FightSession(party, keyReader, new FightScreenDrawer(), terminalScreen);
+        FightSession fightSession = new FightSession(party, keyReader, new FightScreenDrawer(new TextPainter(false)), terminalScreen);
         EncounterRunner encounterRunner = new EncounterRunner(mapGrid, detector, fightSession);
 
         new MapWalkSession(mapGrid, player, terminalScreen, keyReader, encounterRunner, encounterRunner).run();

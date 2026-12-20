@@ -20,6 +20,15 @@ public class FightScreenDrawer {
     private static final String VICTORY_TEXT = "Victory! The whole enemy group has fallen.";
     private static final String DEFEAT_TEXT = "Defeat... the whole party has fallen. The game is lost.";
     private static final String ORDER_SEPARATOR = " > ";
+    private final TextPainter textPainter;
+
+    // --- CONSTRUCTORS ---
+    /**
+     * Creates a drawer whose screens are painted with the painter.
+     */
+    public FightScreenDrawer(TextPainter textPainter) {
+        this.textPainter = textPainter;
+    }
 
     // --- FUNCS ---
     /**
@@ -70,7 +79,7 @@ public class FightScreenDrawer {
         StringBuilder block = new StringBuilder(title).append(LINE_END);
 
         for (Character member : members) {
-            block.append("  ").append(MemberLineBuilder.buildMemberLine(member)).append(LINE_END);
+            block.append("  ").append(MemberLineBuilder.buildMemberLine(member, this.textPainter)).append(LINE_END);
         }
         return block.append(LINE_END).toString();
     }

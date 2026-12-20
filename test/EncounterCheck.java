@@ -11,6 +11,7 @@ public class EncounterCheck {
         DangerZoneCheck.run();
         FightSessionCheck.run();
         WalkIntoEnemyCheck.run();
+        PaintingCheck.run();
         CheckTools.printTotalsAndExit();
     }
 }

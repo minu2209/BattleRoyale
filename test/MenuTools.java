@@ -13,6 +13,7 @@ import java.util.function.Function;
 import java.util.List;
 import screen.ChoiceScreenDrawer;
 import screen.TerminalScreen;
+import screen.TextPainter;
 
 /** Helpers of the menu checks: three goblins, three kinds of hero, and a keyboard that types given keys. */
 class MenuTools {
@@ -72,7 +73,7 @@ class MenuTools {
         KeyReader keyReader = new KeyReader(new ByteArrayInputStream(typedKeys.getBytes()));
         keyReader.setLineBreakConfirms(lineBreakConfirms);
         PlayerTurnChooser chooser = new PlayerTurnChooser(new MenuReader(keyReader, new TerminalScreen(false)),
-                new ChoiceScreenDrawer(), setup.abilitiesOf());
+                new ChoiceScreenDrawer(new TextPainter(false)), setup.abilitiesOf());
         TurnChoice[] choice = new TurnChoice[1];
         boolean[] hasLeft = new boolean[1];
         String printed = OutputCapture.captureOutputOf(() -> {

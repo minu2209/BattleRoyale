@@ -23,11 +23,15 @@ final class MemberLineBuilder {
 
     // --- FUNCS ---
     /**
-     * Returns the name, health and state of one combatant, in fixed columns.
+     * Returns the name, health and state of one combatant, in fixed columns. The
+     * health is painted by how much is left. The paint has no width, so the
+     * columns line up.
      */
-    static String buildMemberLine(Character member) {
-        return String.format("%-12s HP %3d/%3d  [%s]", member.getName(), member.getCurrentHealth(),
-                member.getMaxHealth(), findStateLabel(member));
+    static String buildMemberLine(Character member, TextPainter textPainter) {
+        String healthText = String.format("HP %3d/%3d", member.getCurrentHealth(), member.getMaxHealth());
+        String paintedHealthText = textPainter.paint(healthText, HealthColorPicker.findColorOf(member));
+
+        return String.format("%-12s %s  [%s]", member.getName(), paintedHealthText, findStateLabel(member));
     }
 
     // --- HELPER FUNCS ---
